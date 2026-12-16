@@ -18,9 +18,10 @@ const W=400,H=225,M=10;
 const $=id=>document.getElementById(id);
 const cv=$("c");let g=cv.getContext("2d");
 const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
-const floor=mk(W,H),base=floor.getContext("2d"),STEP=1.4,HOLD=3,KEEP=.15;
-const SL=Array.from({length:10},()=>{const c=mk(W,H);return{c,q:c.getContext("2d"),t:-99}});let si=0,f=SL[0].q;
-const meadow=mk(W,H),mg=meadow.getContext("2d");
+/* 背景和血层放在普通内存里：显卡进程一重启，显存里的画布会变成白纸，背景就黑了、画面拖影 */
+const floor=mk(W,H),base=floor.getContext("2d",{willReadFrequently:true}),STEP=1.4,HOLD=3,KEEP=.15;
+const SL=Array.from({length:10},()=>{const c=mk(W,H);return{c,q:c.getContext("2d",{willReadFrequently:true}),t:-99}});let si=0,f=SL[0].q;
+const meadow=mk(W,H),mg=meadow.getContext("2d",{willReadFrequently:true});
 const R=Math.random,rnd=(a,b)=>a+R()*(b-a),pickOf=a=>a[R()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const BLOOD=["#7d0012","#9c0018","#bd001e","#d90a2b","#ee2444"],MEAT=["#8f1a24","#a92a33","#7a121c","#c0474b"],SKIN=["#dc9089","#cb7572","#e8aea3","#bd6264"];
 
@@ -995,11 +996,12 @@ addEventListener("blur",()=>{if(state==="play")pause()});
 useGore(gore);warmC();Warm.reverse();
 let last=performance.now();
 function loop(n){
-  requestAnimationFrame(loop);g.globalAlpha=1;g.globalCompositeOperation="source-over";
+  requestAnimationFrame(loop);if(g.isContextLost&&g.isContextLost()){last=n;return}g.globalAlpha=1;g.globalCompositeOperation="source-over";
   const dt=Math.min(.033,(n-last)/1000);last=n;seq();
   if(state==="dead"||state==="won")deadT+=dt;if(state==="play"||state==="dead"||state==="won"){if(stop>0)stop-=dt;else{slow-=dt;update(slow>0?dt*.28:dt)}}
   gsT=0;if(state!=="play"||E.length<6)for(const t=performance.now();Warm.length&&performance.now()-t<(state==="play"?2:6);)organS(...Warm.pop());
   gsT=0;render()}
+cv.addEventListener("contextrestored",()=>{SPR.clear();last=performance.now()});
 requestAnimationFrame(loop);
 </script>
 </body>
