@@ -62,3 +62,5 @@
 游戏就一个 `index.html`，没有素材图也没有音频文件（`icon.png` 和 `manifest.json` 只是给手机桌面图标用的），画面和声音都是代码现算的。下载下来双击也能玩。
 
 配乐是原创的，上面几个名字只是说风格像谁，和他们本人没有关系。
+
+纸上的字形改自开源字体[霞鹜文楷](https://github.com/lxgw/LxgwWenKai)（SIL OFL 1.1）。
