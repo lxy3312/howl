@@ -391,12 +391,9 @@ function goldAI(e,dt,a,d){e.gt+=dt;e.bcd=9;if(R()<dt*16&&Twk.length<50)Twk.push(
   if(d>120)return[a+Math.sin(e.gt*2.3)*.5,e.sp*.8];return[a+(e.max*7+e.gt*.35|0)%2*3.1-1.55+Math.sin(e.gt*1.7)*.5,e.sp*.5]}
 function goldDie(e){kills++;combo++;comboT=3;cPop=1;burst++;S.splat(1,e.x);S.boom(e.x);jolt(5);for(let i=0;i<90&&X.length<V.X+60;i++){const q=R()*6.283,v=rnd(30,230);X.push({x:e.x,y:e.y,z:rnd(4,14),vx:Math.cos(q)*v,vy:Math.sin(q)*v*.85,vz:rnd(40,170),r:rnd(.7,2.2),c:pickOf(["#ffcf4a","#ffe9a0","#ff9fba","#ffc4d2","#fff6dc"])})}
   for(let i=0;i<24;i++)Twk.push({x:e.x+rnd(-34,34),y:e.y+rnd(-30,24),t:rnd(.3,1),m:1,c:pickOf(["#ffd75e","#fff","#ffb3c6"])});bunPop()}
-/* 三维模型渲出来的图，一层一层叠：e1 e2 耳朵，b0 整只，b1 闭眼 b2 眨眼（只有脸），bw 蝴蝶结，cr 皇冠。数字是在模型里的位置 */
-const BM={b0:[-1.264,1.075,2.525,3.425],b1:[-0.919,0.25,1.842,0.872],b2:[-0.919,0.25,1.842,0.872],e1:[-0.642,2.428,0.747,1.958],e2:[-0.4,1.606,1.061,1.053],cr:[-0.586,1.483,0.872,0.611],bw:[0.311,1.228,1.044,0.933]},BI={};let bunOK=0;
-setTimeout(()=>Promise.all(Object.keys(BM).map(async k=>{const i=new Image;i.src="bun/"+k+".webp?3";await i.decode();BI[k]=i;bq.drawImage(i,0,0,4,4)})).then(()=>{bunOK=1}).catch(()=>{}),900);
 /* 单独一层高清画布，盖在游戏上面 */
 const bun=mk(1,1),bq=bun.getContext("2d");let bK=1,bOn=0;bun.style.cssText="pointer-events:none;z-index:1;image-rendering:auto;display:none";stg.appendChild(bun);
-function bunPop(n=0){if(Bun&&Bun.t<1.2)return;if(!bunOK){if(n<12)setTimeout(()=>{if(state==="play")bunPop(n+1)},300);return}Bun={t:-.3,k:1};P.inv=Math.max(P.inv,2.4);S.duck(1,.3)}
+function bunPop(){if(Bun&&Bun.t<1.2)return;Bun={t:-.3,k:1};P.inv=Math.max(P.inv,2.4);S.duck(1,.3)}
 /* 冲到脸上的那一下：全场的怪都吓得蹦起来往外弹 */
 function bunHit(){S.bun();vib([60,30,220],3);jolt(9);punch(-1.57,9);if(buzz)zm=.14;
   for(const e of E)if(e.hp>0&&!e.dz&&e.k!=="王"){const a=Math.atan2(e.y-P.y,e.x-P.x);e.sc=.4;e.vx+=Math.cos(a)*260;e.vy+=Math.sin(a)*220}
@@ -404,7 +401,35 @@ function bunHit(){S.bun();vib([60,30,220],3);jolt(9);punch(-1.57,9);if(buzz)zm=.
 function drawTwk(){for(const o of Twk){const k=o.t/o.m,x=Math.round(o.x),y=Math.round(o.y);g.fillStyle=o.c;g.fillRect(x,y,1,1);if(k>.25&&k<.8){g.fillRect(x-1,y,3,1);g.fillRect(x,y-1,1,3);if(k<.65&&k>.4){g.fillRect(x-2,y,5,1);g.fillRect(x,y-2,1,5)}}}}
 /* 躺着的头一下子坐起来：先是扁的，弹直，耳朵慢半拍甩上来 */
 /* 漫画里那种从四边冲向中间的线 */
-function bunLines(t){const k=clamp(1-(t-.55)/.35,0,1);if(k<=0)return;g.save();g.globalAlpha=k*.3;g.fillStyle="#ff9fba";g.fillRect(0,0,W,H);g.globalAlpha=k*.95;const cx=W/2,cy=H*.56,f=t*24|0;for(let i=0;i<56;i++){const q=i*.1122+hsh(i,f)*.09,d=(105+hsh(i,f+7)*70)*(1+.5*Math.max(0,1-t/.2)),w=.012+hsh(i,f+3)*.03;g.fillStyle=i%4?"#fffaf0":"#ffd75e";g.beginPath();g.moveTo(cx+Math.cos(q)*d*1.25,cy+Math.sin(q)*d*.85);g.lineTo(cx+Math.cos(q-w)*420,cy+Math.sin(q-w)*420);g.lineTo(cx+Math.cos(q+w)*420,cy+Math.sin(q+w)*420);g.fill()}g.restore()}
+function bunLines(t){const k=clamp(1-(t-.55)/.35,0,1);if(k<=0)return;g.save();g.globalAlpha=k*.72;g.fillStyle="#ffd3de";g.fillRect(-99,0,W+198,H);g.globalAlpha=k*.95;const cx=W/2,cy=H*.56,f=t*24|0;for(let i=0;i<56;i++){const q=i*.1122+hsh(i,f)*.09,d=(105+hsh(i,f+7)*70)*(1+.5*Math.max(0,1-t/.2)),w=.012+hsh(i,f+3)*.03;g.fillStyle=i%4?"#fffdf8":"#ffe391";g.beginPath();g.moveTo(cx+Math.cos(q)*d*1.25,cy+Math.sin(q)*d*.85);g.lineTo(cx+Math.cos(q-w)*420,cy+Math.sin(q-w)*420);g.lineTo(cx+Math.cos(q+w)*420,cy+Math.sin(q+w)*420);g.fill()}g.restore()}
+/* 兔子：粗线、平涂、一层影子。原点是头的中心 */
+const BN={O:"#96505c",
+  ear:new Path2D("M-17 4C-27 -22 -30 -66 -13 -81C-9 -84.5 -3 -84 1 -79C13 -63 15 -24 13 4Z"),earIn:new Path2D("M-9 -6C-17 -28 -18 -58 -9 -70C-7 -72.5 -4 -72 -2 -69C6 -56 7 -26 5 -6Z"),
+  ear2:new Path2D("M-13 4C-15 -18 -12 -40 2 -47C10 -50 18 -46 21 -38L15 4Z"),flap:new Path2D("M-5 -44C6 -53 22 -50 30 -36C39 -20 41 0 34 9C30 13.5 23 12 19 6C12 -5 4 -20 -5 -31Z"),flapIn:new Path2D("M9 -36C17 -39 23 -33 27 -23C31 -12 32 0 29 3C26 5 23 1 20 -5C16 -15 11 -25 8 -30Z"),
+  head:new Path2D("M0 -44C27 -44 45 -29 51 -7C54 1 59 8 58 20C57 37 36 46 0 46C-36 46 -57 37 -58 20C-59 8 -54 1 -51 -7C-45 -29 -27 -44 0 -44Z"),
+  lobe:new Path2D("M2 0C8 -13 20 -20 29 -16C36 -12 36 12 29 16C20 20 8 13 2 0Z"),tail:new Path2D("M2 3C7 10 13 19 15 28L6.5 24.5L1 31C-2 22 -3 11 -2 3Z"),
+  crown:new Path2D("M-19 8L-23 -12Q-23.5 -15 -21 -13L-11 -4L-1.5 -20Q0 -22 1.5 -20L11 -4L21 -13Q23.5 -15 23 -12L19 8Q0 13 -19 8Z")};
+function bunPart(k,face,t){
+  const O=BN.O,ln=(p,c,w=5)=>{g.lineJoin="round";g.strokeStyle=O;g.lineWidth=w;g.stroke(p);g.fillStyle=c;g.fill(p)},el=(x,y,w,h,c,a=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,a,0,6.2832);g.fill()},
+    gr=(a,b,y0,y1)=>{const v=g.createLinearGradient(0,y0,0,y1);v.addColorStop(0,a);v.addColorStop(1,b);return v};
+  g.lineCap="round";
+  if(k==="e1"){ln(BN.ear,gr("#ffe3a3","#ffd3d6",-80,0));g.fillStyle="#ff9fb6";g.fill(BN.earIn)}
+  else if(k==="e2"){ln(BN.ear2,gr("#ffe3a3","#ffd3d6",-50,4));ln(BN.flap,gr("#ffe7b0","#ffd9c9",-50,10));g.fillStyle="#ff9fb6";g.fill(BN.flapIn)}
+  else if(k==="body"){const b=new Path2D("M-30 40C-40 58 -42 80 -40 110L40 110C42 80 40 58 30 40Z");ln(b,"#ffd3d8");el(0,84,23,32,"#fffaf2")}
+  else if(k==="paw")for(const i of[-1,1]){const b=new Path2D;b.ellipse(i*38,53,14.5,12.5,i*.25,0,6.2832);ln(b,"#fff4ec");g.strokeStyle=O;g.lineWidth=2;g.beginPath();for(const j of[-4,4]){g.moveTo(i*38+j,50);g.lineTo(i*38+j,45)}g.stroke()}
+  else if(k==="head"){
+    ln(BN.head,gr("#ffe7ae","#ffd2d8",-44,26));g.save();g.clip(BN.head);
+    g.fillStyle="#ffb9c6";g.beginPath();g.moveTo(-70,60);g.lineTo(-70,12);g.bezierCurveTo(-50,44,50,44,70,12);g.lineTo(70,60);g.fill();el(0,30,21,13.5,"#fffaf2");el(-25,-30,13,5,"#fffbea",-.5);el(-41,-15,3,4.5,"#fffbea",.5);g.restore();
+    for(const i of[-1,1]){el(i*42,22,10,6,"#ff93ab");g.strokeStyle="#ffc9d4";g.lineWidth=1.8;g.beginPath();for(const j of[-4,0,4]){g.moveTo(i*42+j+1.3,19.5);g.lineTo(i*42+j-1.3,24.5)}g.stroke()}
+    for(const i of[-1,1]){const x=i*25.5;if(face==="闭"||face==="眨"&&i>0){g.strokeStyle="#5a2836";g.lineWidth=4;g.beginPath();g.arc(x,15,8.5,3.55,5.87);g.stroke();continue}
+      const z=1+.22*Math.max(0,1-t/.5);g.save();g.translate(x,10);g.scale(z,z);el(0,0,9.2,12.2,"#4d2030");g.save();g.beginPath();g.ellipse(0,0,9.2,12.2,0,0,6.2832);g.clip();el(0,10.5,9,8,"#a8475f");el(0,13.5,7,6,"#f08a9a");g.restore();el(-2.8,-4.6,3.9,4.5,"#fff");el(3.5,4,1.9,2.1,"#fff");
+      g.strokeStyle="#4d2030";g.lineWidth=2.4;g.beginPath();g.moveTo(i*7.5,-8);g.lineTo(i*11.5,-10.5);g.stroke();g.restore()}
+    el(0,20.5,3.4,2.3,"#f0708c");g.strokeStyle="#5a2836";g.lineWidth=2.4;
+    if(face==="睁"){const z=1+.5*Math.max(0,1-t/.55);g.save();g.translate(0,25.5);g.scale(z,z);const m=new Path2D("M-6.5 0C-6.5 10 6.5 10 6.5 0Q0 2.2 -6.5 0Z");g.fillStyle="#c8415a";g.fill(m);g.save();g.clip(m);el(0,8.5,5,4,"#ff9db0");g.restore();g.lineWidth=2.2;g.stroke(m);g.restore()}
+    else{g.beginPath();g.arc(-4.8,24.5,4.8,.15,2.9);g.moveTo(9.5,25.2);g.arc(4.8,24.5,4.8,.15,2.9);g.stroke()}}
+  else if(k==="bow"){for(const i of[-1,1]){g.save();g.scale(i,1);ln(BN.tail,"#ff7d9e",4);ln(BN.lobe,"#ff8fae",4);g.save();g.clip(BN.lobe);el(21,13,16,9,"#f56f93",.1);g.restore();el(24,-8,5.5,2.6,"#ffd0dc",-.5);g.strokeStyle="#e0567c";g.lineWidth=1.8;g.beginPath();g.moveTo(8,0);g.quadraticCurveTo(13,-1,17,-4);g.stroke();g.restore()}const b=new Path2D;b.ellipse(0,0,7,7.5,0,0,6.2832);ln(b,"#ff8fae",4);el(-2,-2.8,2.3,1.6,"#ffe0e8")}
+  else if(k==="crown"){ln(BN.crown,gr("#ffe27a","#ffc13d",-20,10),4);g.strokeStyle="#f2a02e";g.lineWidth=2.4;g.beginPath();g.moveTo(-17.5,4.5);g.quadraticCurveTo(0,9,17.5,4.5);g.stroke();for(const[x,y]of[[-22,-14],[0,-21.5],[22,-14]]){const b=new Path2D;b.arc(x,y,3.2,0,6.2832);ln(b,"#fff0b0",3)}
+    g.fillStyle="#ff6f93";g.beginPath();g.moveTo(0,4);g.bezierCurveTo(-8,-2,-4,-8,0,-4);g.bezierCurveTo(4,-8,8,-2,0,4);g.fill();el(-14,-1,1.8,3,"#fff7cf",-.2)}}
 const star=(x,y,r)=>{g.beginPath();for(let i=0;i<8;i++){const q=i*.7854-1.5708,d=i%2?r*.2:r;g.lineTo(x+Math.cos(q)*d,y+Math.sin(q)*d)}g.fill()};
 function drawBun(){
   if(Bun&&Bun.t>=1.9)Bun=null;if(!Bun){if(bOn){bOn=0;bun.style.display="none"}return}
@@ -418,12 +443,10 @@ function drawBun(){
   g.save();g.translate(W/2+Math.sin(t*9)*1.2+(t>0&&t<.4?Math.sin(t*95)*5*(1-t/.4):0),H+6+(1-Math.min(1,up))*(t<0?12:t<OUT?18:190)+(t<0?Math.max(0,-.12-t)*110:0));
   g.rotate(.085*ease(1.04,1.16)*(1-ease(1.5,1.62))-.03*Math.sin(t*7)*(t<OUT?1:0));g.scale(sx*near,sy*near);
   if(t>=0&&t<OUT){g.save();g.translate(0,-70);g.rotate(t*.5);const v=g.createRadialGradient(0,0,30,0,0,125);v.addColorStop(0,"rgba(255,240,180,.75)");v.addColorStop(1,"rgba(255,225,150,0)");g.fillStyle=v;for(let i=0;i<14;i++){g.rotate(.4488);g.beginPath();g.moveTo(0,0);g.lineTo(-13,-125);g.lineTo(13,-125);g.fill()}g.restore()}
-  /* 模型坐标：头的中心在 (0,.05)，一格是 47 个像素 */
-  const U=47,put=k=>{const m=BM[k];g.drawImage(BI[k],m[0]*U,-62-(m[1]-.05)*U,m[2]*U,m[3]*U)},
-    part=(k,x,y,a,k2,dy)=>{g.save();g.translate(x*U,-62-(y-.05)*U+dy);g.rotate(a);g.scale(1,k2);g.translate(-x*U,62+(y-.05)*U);put(k);g.restore()};
-  part("e1",-.40,.74,-(1-ea)*.5+Math.sin(t*8)*.02,Math.max(.12,ea),0);part("e2",.40,.74,(1-ea)*.6+(t>1.12&&t<1.4?Math.sin((t-1.12)*33)*.13:Math.sin(t*8+1)*.03),Math.max(.12,ea),0);
-  put("b0");if(t<0||t>1.62)put("b1");else if(t>1.12&&t<1.5)put("b2");
-  part("bw",.80,.80,t<.7?Math.sin(t*32)*.16*(1-Math.max(0,t)/.7):0,1,0);part("cr",-.10,.96,Math.sin(t*11)*.04,1,t<OUT?-Math.max(0,Math.sin(clamp((t-.1)/.34,0,1)*3.1416))*15:0);
+  g.translate(0,-62);const face=t<0||t>1.62?"闭":t>1.12&&t<1.5?"眨":"睁",at=(k,x,y,a,ky=1)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(1,ky);bunPart(k,face,t);g.restore()};
+  at("e1",-22,-34,-.10-(1-ea)*.5+Math.sin(t*8)*.02,Math.max(.12,ea));at("e2",20,-36,.12+(1-ea)*.6+(t>1.12&&t<1.4?Math.sin((t-1.12)*33)*.13:Math.sin(t*8+1)*.03),Math.max(.12,ea));
+  at("body",0,0,0);at("head",0,0,0);at("paw",0,0,0);
+  at("bow",39,-31,.42+(t<.7?Math.sin(t*32)*.16*(1-Math.max(0,t)/.7):0));at("crown",-3,-47-(t<OUT?Math.max(0,Math.sin(clamp((t-.1)/.34,0,1)*3.1416))*15:0),-.06+Math.sin(t*11)*.04);
   g.restore();
   if(t>=0&&t<.06){g.fillStyle="rgba(255,244,226,"+(.85*(1-t/.06)).toFixed(2)+")";g.fillRect(-99,0,W+198,H)}
   if(t>=0&&t<OUT)for(let i=0;i<16;i++){const q=i*.3927+.2,d=(62+t*60)*1.35+hsh(i,2)*30;g.fillStyle=i%3?"#ffe07a":"#fff";star(W/2+Math.cos(q)*d*1.2,H-72-Math.sin(q)*d*.85,(3+hsh(i,5)*4)*(.65+.45*Math.sin(t*13+i*2)))}
