@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>震动测试</title>
+<style>body{margin:0;padding:24px;background:#9bdc78;color:#24301c;font:18px/1.7 sans-serif}button{display:block;width:100%;height:30vh;margin:0 0 18px;border:0;border-radius:16px;background:#d90a2b;color:#fff;font-size:32px}p{margin:6px 0}</style></head>
+<body><button id="b">按一下，震两秒</button><p id="a"></p><p id="r">还没按</p><p id="m"></p>
+<script>
+const $=i=>document.getElementById(i),has="vibrate"in navigator;let n=0;
+$("a").textContent="浏览器有没有震动功能："+(has?"有":"没有");
+$("b").onclick=()=>{n++;let t;try{t=has?(navigator.vibrate(2000)?"收下了":"拒绝了"):"没有这个功能"}catch(e){t="出错 "+e.message}$("r").textContent="第 "+n+" 次，浏览器回答："+t};
+const v=(navigator.userAgent.match(/(EdgA|Chrome)\/[\d.]+/g)||["认不出"]).join("  ");$("m").textContent=v;
+if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(["model","platformVersion"]).then(d=>$("m").textContent=v+"  "+(d.model||"")+"  安卓 "+(d.platformVersion||"")).catch(()=>{});
+</script></body></html>
