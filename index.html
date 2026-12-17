@@ -56,6 +56,14 @@ let WALL,LOW,POW,PAD;const ILOW=[-4,-5,0,3];
 const CH={A:[[5,12,21],-7,5,[17,21,24,28]],Am:[[5,12,20],-7,5,[17,20,24,28]],"E/G#":[[4,12,19],-8,0,[16,19,24,28]],E:[[0,12,19],0,0,[16,19,24,28]],"C#m":[[-3,7,16],-3,-3,[21,24,28,31]],
   "F#m":[[2,9,17],2,2,[17,21,24,26]],F:[[1,8,17],1,1,[13,17,20,24]],"G#m":[[4,11,19],-8,4,[16,19,23,28]],A0:[[5,12,21],0,5,[17,21,24,28]],Am0:[[5,12,20],0,5,[17,20,24,28]],
   C:[[-4,3,12],-4,-4,[20,24,27,32]],"G/B":[[3,10,19],-5,3,[15,19,22,27]],Em:[[0,7,15],0,0,[15,19,24,27]],D:[[-2,5,14],-2,-2,[14,17,22,26]]};
+const SC={A:[5,7,9,0,2],A0:[5,7,9,0,2],Am:[5,7,8,0,2],Am0:[5,7,8,0,2],E:[4,7,9,0,2],"E/G#":[4,7,9,0,2],"C#m":[4,7,9,0,2],"F#m":[2,5,9,0,4],F:[1,5,8,0,3],"G#m":[4,7,11,2,9],C:[8,0,3,7,10],"G/B":[3,7,10,0,5],Em:[0,3,7,10,5],D:[10,2,5,0,7]};for(const k in SC)SC[k]=SC[k].map(v=>v+12).sort((a,b)=>a-b);
+const gy=(bar,j)=>{const L=SC[Th.ch[bar]];return hz(L[(j%5+5)%5]+12*Math.floor(j/5))};
+/* 一句小动机：先说一遍，再学一遍，然后改一两个音，说腻了换一句。谁也不会老弹同样四下 */
+const MOT={},mot=(id,len=4,hi=7)=>{let m=MOT[id];const nw=()=>{for(;;){let v=R()*(hi+1)|0;const a=Array.from({length:len+(R()*3|0)},()=>{const q=v;v+=pickOf([-2,-1,-1,1,1,2,3,-3]);if(v<0)v=1+(R()*2|0);if(v>hi)v=hi-1-(R()*2|0);return q});if(new Set(a).size>2)return a}};
+  if(!m)m=MOT[id]={a:nw(),i:0,n:0};if(m.i>=m.a.length){m.i=0;m.n++;if(m.n>5){m.n=0;m.a=nw()}else if(m.n%2===0)for(let z=0;z<2;z++){const i=R()*m.a.length|0;m.a[i]=clamp(m.a[i]+pickOf([-2,-1,1,2]),0,hi)}}return m.a[m.i++]};
+const ton=(t,f,l,v,ty,d)=>tone(t,f,l,v*1.5,ty,d);
+/* 四片花园各有各的曲子，每片两段和弦换着来 */
+let GP=0,GSg=null;const gSong=()=>{if(!GSg){const z=o=>({...BASE,...o});GSg=[{tm:1,s:[BASE,z({ch:["A0","Am0","E","C#m"]})]},{tm:1.28,s:[z({k:-2,ch:["F#m","F","E","C#m"],rh:1}),z({k:-2,ch:["A","Am","G#m","C#m"],rh:5})]},{tm:1.4,s:[z({m:1,ch:["Am","Em","D","Em"],rh:4}),z({m:1,ch:["C","G/B","Am","Em"],rh:3})]},{tm:.92,s:[z({k:3,ch:["E","C#m","A","E/G#"],rh:2}),z({k:3,ch:["C#m","F#m","A","E"]})]}]}return GSg[GP]};
 /* 主旋律的节奏型：五个音各自落在哪、多长 */
 const RH=[[[0,3],[3,3],[6,2],[8,6],[14,2]],[[0,4],[4,2],[6,2],[8,6],[14,2]],[[0,2],[2,2],[4,4],[8,6],[14,2]],[[0,2],[3,3],[6,3],[9,5],[14,2]],[[2,2],[4,3],[7,3],[10,4],[14,2]],[[0,3],[3,1],[4,4],[8,6],[14,2]]];
 /* 鼓和低音的型，一格一个十六分。低音：0 根音，7 五度，c 高八度 */
@@ -201,32 +209,31 @@ const S={
       if(nt){const q=hz(nt[2]+24);for(const m of[1,1.004,2.01])tone(t,q*m,.12+nt[1]*.09,.8,"sawtooth",A.bus,R()<.3?q*m*pickOf([.5,2]):0)}A.hot=Math.min(1,A.hot+.14*pw)}
     else{hit(dr==="S"?"S":"K",t,v,1,dr==="S"?.22:.05);if(dr==="g")hit("g",t,v*.5,1.1);if(nt&&k===1)for(const m of[1,1.498])tone(t,hz(nt[2]+12)*m,.1+nt[1]*.07,.075,"sawtooth",A.fuzz);else for(const m of[1,1.498])tone(t,q*m,.16,k===1?.035:.14,"sawtooth",A.fuzz);A.hot=Math.min(1,A.hot+.16*pw)}},
   /* 打花：一下一个音，还是那句旋律 */
-  petal(p){if(!A.ctx)return;const t=A.ctx.currentTime;if(t-(S.lp||0)<.05)return;S.lp=t;const b=bar4(BT.n)*16,N=T0.filter(v=>v[0]>=b&&v[0]<b+14),m=b===48?PAD[3][A.pn++%4]-24:N[A.pn++%N.length][2];tone(t,hz(36+m),.8,.11+.04*p,"triangle",A.master);tone(t,hz(48+m),.5,.05,"sine",A.rev);hiss(t,.09,.1+.05*p,"bandpass",2600,900,1.4);if(p>1)tone(t,95,.16,.4,"sine",A.master,45)},
+  petal(p){if(!A.ctx)return;const t=A.ctx.currentTime;if(t-(S.lp||0)<.05)return;S.lp=t;
+    if(dojo&&GP){const f=gy(bar4(BT.n),mot("枪"+GP,5,8)),v=.1+.035*p;if(GP===1){tone(t,f*2,.9,v,"triangle",A.master);tone(t+.012,f,.7,v*.6,"triangle",A.rev)}else if(GP===2){tone(t,f*2,.28,v*1.2,"triangle",A.master);tone(t,f*8,.05,v*.5,"sine",A.master);tone(t,f*2,.5,v*.4,"sine",A.rev)}else{tone(t,f*4,.7,v*.75,"sine",A.master);tone(t,f*8.03,.2,v*.3,"sine",A.rev)}
+      hiss(t,.08,.08+.04*p,"bandpass",2600,900,1.4);if(p>1)tone(t,95,.16,.36,"sine",A.master,45);return}const b=bar4(BT.n)*16,N=T0.filter(v=>v[0]>=b&&v[0]<b+14),m=b===48?PAD[3][A.pn++%4]-24:N[A.pn++%N.length][2];tone(t,hz(36+m),.8,.11+.04*p,"triangle",A.master);tone(t,hz(48+m),.5,.05,"sine",A.rev);hiss(t,.09,.1+.05*p,"bandpass",2600,900,1.4);if(p>1)tone(t,95,.16,.4,"sine",A.master,45)},
   /* 新来的几朵花：音都从这一小节的和弦和旋律里拿，怎么乱打都合得上，但各走各的音、各是各的音色 */
   bloom(ci,p){if(ci===1)return S.petal(p);if(!A.ctx)return;const x=A.ctx,t=x.currentTime,L=S.lv||(S.lv=[]),K=S.kv||(S.kv=[]);if(t-(L[ci]||0)<[.08,,.11,.1,.2,.14,.16,.12,.15,.2,.2,.13,.22,.26,.3,.28][ci])return;L[ci]=t;const i=K[ci]=(K[ci]===undefined?-1:K[ci])+1,c=PAD[bar4(BT.n)],v=.75+.2*p;
     /* 一个正弦拧另一个正弦：敲出来像铃、像木头、像玻璃，看比例 */
     const fm=(at,fr,len,vol,rt,idx,dk,dst)=>{const o=x.createOscillator(),m=x.createOscillator(),mg=x.createGain(),g=x.createGain();o.frequency.value=fr;m.frequency.value=fr*rt;mg.gain.setValueAtTime(fr*idx,at);mg.gain.exponentialRampToValueAtTime(fr*.004,at+dk);m.connect(mg);mg.connect(o.frequency);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*v,at+.004);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g);g.connect(A.master);if(dst){const w=x.createGain();w.gain.value=dst;g.connect(w);w.connect(A.rev)}o.start(at);m.start(at);o.stop(at+len+.02);m.stop(at+len+.02)};
     /* 锯齿或三角，过一道会动的滤波；bd 是从低几个半音滑上来 */
     const st=(at,fr,len,vol,ty,f0,f1,fd,at0=.004,bd=0,dst=.2)=>{const o=x.createOscillator(),b=x.createBiquadFilter(),g=x.createGain(),w=x.createGain();o.type=ty;o.frequency.setValueAtTime(fr*Math.pow(2,-bd/12),at);if(bd){o.frequency.setTargetAtTime(fr,at+.05,.035);for(let j=0;j<7;j++)o.frequency.setTargetAtTime(fr*(j%2?.994:1.008),at+.3+j*.085,.03)}b.type="lowpass";b.Q.value=1.2;b.frequency.setValueAtTime(f0,at);b.frequency.exponentialRampToValueAtTime(f1,at+fd);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*v,at+at0);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(b);b.connect(g);g.connect(A.master);w.gain.value=dst;g.connect(w);w.connect(A.rev);o.start(at);o.stop(at+len+.02)};
-    /* 比原来的和弦多出六度、九度，每一小节挑的都是互相不打架的八个音 */
-    const X=[[17,19,21,24,26,28,31,33],[17,19,20,24,26,29,31,32],[16,19,21,24,26,28,31,33],[16,19,21,24,26,28,31,33]][bar4(BT.n)],y=j=>hz(X[(j%8+8)%8]),rt=c===PAD[3]?21:X[0];
-    /* 雏菊和绣球还是弹那句旋律，换了音色 */
-    if(ci===0||ci===2){const b=bar4(BT.n)*16,N=T0.filter(z=>z[0]>=b&&z[0]<b+14),m=hz(36+(b===48?PAD[3][i%4]-24:N[i%N.length][2]));
-      if(!ci){/* 雏菊：玩具钢琴，天真，脆 */fm(t,m,.5,.13,3,.9,.05,.25);fm(t,m*2,.28,.05,5.4,.7,.03,.2)}
-      else/* 绣球：一团小花一起哼，软的 */for(const[q,z,e]of[[1,.13,0],[1.004,.07,.015],[.5,.08,.03],[2,.04,.05],[2.009,.03,.07]])st(t+e,m*q,.85,z,"triangle",1500,700,.4,.04,0,.6)}
-    else if(ci===7){/* 蒲公英：一口气吹过去，气里带着音 */const a=y([4,6,3,7][i%4])*2,b=y([1,3,1,4][i%4])*2;for(const[q,z]of[[a,1],[b,.75]]){hiss(t,.34,1.5*v*z,"bandpass",q,q*1.01,34);fm(t+.015,q,.5,.05*z,1,.12,.3,.8)}}
-    else if(ci===8){/* 虞美人：低低拨一下大提琴 */const a=hz((i%2?rt-5:rt)-12);st(t,a,.7,.27,"sawtooth",1500,170,.22);st(t+.03,y([1,4,3,2][i%4])/(i%2?1:2),.6,.14,"sawtooth",1700,260,.22)}
-    else if(ci===9){/* 铃兰：小铃铛，一声比一声轻 */for(let j=0;j<3;j++){const q=Math.pow(.72,j),a=y([7,4,6,5][i%4]-j*2)*4;tone(t+j*.11,a,.8,.075*q*v,"sine",A.master);tone(t+j*.11,a*3.01,.2,.03*q*v,"sine",A.rev)}}
-    else if(ci===10){/* 水仙：小号，两个音一叫 */const a=[1,2,3,2][i%4];for(const[j,z]of[[0,1],[2,.7]]){st(t,y(a+j),.17,.1*z,"sawtooth",700,2600,.07,.02);st(t+.13,y(a+j+1),.46,.12*z,"sawtooth",800,2300,.1,.025)}}
-    else if(ci===11){/* 刺芹：羽管键琴，一把刮过去 */for(let j=0;j<4;j++){const a=y((i%2?3-j:j)*2+(i>>1&1))*(i%4===3?2:1);st(t+j*.02,a,.4,.075,"sawtooth",7000,2400,.2,.002);tone(t+j*.02,a*2,.12,.022,"square",A.master)}}
-    else if(ci===12){/* 彼岸花：古筝，从底下滑上来，尾巴在抖 */const a=y([4,3,1,2,6,4,3,0][i%8]);st(t,a,1.25,.2,"triangle",5200,900,.5,.003,2,.4);st(t,a*2,.7,.05,"sawtooth",4200,700,.3,.003,2,.4)}
-    else if(ci===13){/* 羽扇豆：竖琴，从下往上一整把 */for(let j=0;j<8;j++)tone(t+j*.036,y(i%2?7-j:j)*(i%4>1?2:1),.55,.062*v,"triangle",j%2?A.rev:A.master)}
-    else if(ci===14){/* 玫瑰：一整把弦华丽地铺开，最上面一个音拖长了唱 */const T3=[[0,3,5,7],[1,3,6,7],[0,2,5,6],[2,4,6,7]][i%4];T3.forEach((j,m)=>{const a=y(j);st(t+m*.045,a/(m?1:2),1.1,.085,"sawtooth",900,3000,.16,.03,0,.5);st(t+m*.045,a*1.005,.9,.04,"sawtooth",700,2600,.18,.05,0,.5)});st(t+.2,y(T3[3])*2,1.5,.1,"triangle",4200,2600,.6,.05,1,.7);tone(t+.2,y(T3[2])*4,.5,.025,"sine",A.rev)}
-    else if(ci===15){/* 菊花：低一点，一个音，慢慢起、稳稳落 */const a=y([0,2,1,3][i%4])/2;st(t,a,1.7,.3,"triangle",1300,420,.8,.035,0,.35);st(t+.01,a*2,1.1,.09,"triangle",1500,600,.6,.05,0,.4);st(t+.03,a*1.5,1.3,.07,"triangle",1200,500,.7,.06,0,.4)}
-    else if(ci===3){/* 粉：拨弦，高处两个音一前一后 */const a=c[i%4],b=c[(i+2)%4];fm(t,hz(a+12),.75,.17,1,2.6,.09,.35);fm(t+.07,hz(b+12),.6,.1,1,2,.07,.4)}
-    else if(ci===4){/* 深蓝：低低的大钟，响很久 */const a=[c[0]-12,c[2]-12,c[1]-12,c[3]-24][i%4];fm(t,hz(a+12),2.6,.2,1.4,1.5,1.1,.6);fm(t,hz(a),1.6,.16,1,.4,.3)}
-    else if(ci===5){/* 橙：木头，快快的三连往下掉 */for(let j=0;j<3;j++)fm(t+j*.065,hz(c[(7-j-i%2)%4]),.26,.2-j*.03,4,1.1,.03,.12)}
-    else{/* 紫：玻璃，一把往上抹 */for(let j=0;j<4;j++)fm(t+j*.045,hz(c[(i%2?j:(j+2)%4)]+(i%2||j<2?24:36)),1.1,.06,2.76,.5,.2,1)}
+    const br=bar4(BT.n),y=j=>gy(br,j),k=mot(ci),w=R(),lo=hz(LOW[br]+12);
+    if(ci===0){/* 雏菊：玩具钢琴，天真，脆 */const m=y(k+2)*2;fm(t,m,.5,.13,3,.9,.05,.25);fm(t,m*2,.28,.05,5.4,.7,.03,.2);if(w<.22)fm(t+.09,y(k+3)*2,.4,.09,3,.9,.05,.25)}
+    else if(ci===2){/* 绣球：一团小花一起哼，软的 */const a=y(k+2),b=y(k+4+(w<.4?1:0));for(const[q,z,e]of[[a,.13,0],[a*1.004,.07,.015],[a/2,.07,.03],[b,.07,.05],[b*2.009,.025,.08]])st(t+e,q,.9,z,"triangle",1500,700,.4,.04,0,.6)}
+    else if(ci===3){/* 波斯菊：拨弦，一前一后；有时多蹦一下 */fm(t,y(k+2)*2,.75,.17,1,2.6,.09,.35);fm(t+.07,y(k+(w<.5?4:0))*2,.6,.1,1,2,.07,.4);if(w>.75)fm(t+.14,y(k+5)*2,.5,.08,1,2,.07,.4)}
+    else if(ci===4){/* 桔梗：低低的大钟，响很久 */const a=y(k%6);fm(t,a,2.6,.2,1.4,1.5,1.1,.6);fm(t,a/2,1.6,.16,1,.4,.3);if(w<.25)fm(t+.18,y(k%6+2),1.8,.08,1.4,1.2,.8,.7)}
+    else if(ci===5){/* 百合：木头，快快的三四连，往下掉或者绕一圈 */const g=w<.45?[2,1,0]:w<.7?[0,2,1]:w<.88?[3,2,1,0]:[0,0,2];g.forEach((q,j)=>fm(t+j*.065,y(k+q)*2,.26,.2-j*.03,4,1.1,.03,.12))}
+    else if(ci===6){/* 西番莲：玻璃，抹上去，抹下来 */const up=w<.6;for(let j=0;j<4;j++)fm(t+j*.045,y(k+(up?j:3-j)*(w<.3?2:1))*(k>4?2:4),1.1,.06,2.76,.5,.2,1)}
+    else if(ci===7){/* 蒲公英：一口气吹过去，气里带着音 */for(const[q,z]of[[y(k+1)*2,1],[y(k+3)*2,.75]]){hiss(t,.34,1.5*v*z,"bandpass",q,q*1.01,34);fm(t+.015,q,.5,.05*z,1,.12,.3,.8)}}
+    else if(ci===8){/* 虞美人：大提琴拨弦，慵懒 */st(t,w<.3?lo*1.498:w<.4?lo*2:lo,.7,.27,"sawtooth",1500,170,.22);st(t+(w<.5?.03:.12),y(k%6)/(k>4?2:1),.6,.14,"sawtooth",1700,260,.22)}
+    else if(ci===9){/* 铃兰：小铃铛，三两声 */const g=w<.4?[4,2,0]:w<.7?[2,4]:w<.9?[0,3,1]:[5,4,2,0];g.forEach((d,j)=>{const q=Math.pow(.74,j),a=y(k+d)*(k>4?2:4);tone(t+j*.11,a,.8,.075*q*v,"sine",A.master);tone(t+j*.11,a*3.01,.2,.03*q*v,"sine",A.rev)})}
+    else if(ci===10){/* 水仙：小号，一叫一应 */const g=w<.4?[0,1]:w<.65?[0,2]:w<.85?[0,0,2]:[2,0],a=k%5+1;g.forEach((d,n)=>{const e=n===g.length-1;for(const[j,z]of[[0,1],[2,.65]])st(t+n*(g.length>2?.1:.13),y(a+j+d),e?.46:.15,(e?.12:.1)*z,"sawtooth",750,2500,.08,.02)})}
+    else if(ci===11){/* 刺芹：羽管键琴，一把刮过去，有时上有时下 */const up=w<.55,n=w<.2?5:4;for(let j=0;j<n;j++){const a=y(k%4+(up?j:n-1-j)*2)*(k>4?2:1);st(t+j*.02,a,.4,.075,"sawtooth",7000,2400,.2,.002);tone(t+j*.02,a*2,.12,.022,"square",A.master)}}
+    else if(ci===12){/* 彼岸花：古筝，从底下滑上来，尾巴在抖 */const a=y(k+1);if(w<.35)st(t,y(k+2),.2,.11,"triangle",5200,1200,.2,.003,0,.4);const e=w<.35?.09:0;st(t+e,a,1.25,.2,"triangle",5200,900,.5,.003,2,.4);st(t+e,a*2,.7,.05,"sawtooth",4200,700,.3,.003,2,.4)}
+    else if(ci===13){/* 羽扇豆：竖琴，一整把，哪头开始都行 */const up=w<.55,n=6+(w*7|0)%4;for(let j=0;j<n;j++)tone(t+j*.036,y(k%5+(up?j:n-1-j))*(w>.35&&w<.8?2:1),.55,.062*v,"triangle",j%2?A.rev:A.master)}
+    else if(ci===14){/* 玫瑰：一整把弦华丽地铺开，最上面一个音拖长了唱 */const g=pickOf([[0,2,4,6],[0,3,4,7],[0,2,5,7]]),z=k%4;g.forEach((d,m)=>{const a=y(z+d);st(t+m*.045,m?a:a/2,1.1,.085,"sawtooth",900,3000,.16,.03,0,.5);st(t+m*.045,a*1.005,.9,.04,"sawtooth",700,2600,.18,.05,0,.5)});st(t+.2,y(z+g[3])*2,1.5,.1,"triangle",4200,2600,.6,.05,1,.7);tone(t+.2,y(z+g[2])*4,.5,.025,"sine",A.rev)}
+    else{/* 菊花：低一点，一个音，慢慢起、稳稳落 */const a=y(k%5+1)/2;st(t,a,1.7,.3,"triangle",1300,420,.8,.035,0,.35);st(t+.01,a*2,1.1,.09,"triangle",1500,600,.6,.05,0,.4);st(t+.03,a*1.5,1.3,.06,"triangle",1200,500,.7,.06,0,.4)}
     hiss(t,.07,.07+.04*p,"bandpass",2600,900,1.4);if(p>1)tone(t,95,.16,.34,"sine",A.master,45)},
   link(){if(!A.ctx)return;const t=A.ctx.currentTime,c=PAD[bar4(trk()===2?BT.n>>1:BT.n)];c.forEach((n,i)=>tone(t+i*.035,hz(n+12),.5,.13,"triangle",A.master));hiss(t,.12,.4,"bandpass",900,4200,1.2)},
   boom(x){if(!A.ctx)return;const t=A.ctx.currentTime;if(t-(S.lb||0)<.06)return;S.lb=t;tone(t,130,.6,.7,"sine",A.master,24);fx("big",1.1,1,x);S.duck(.75,.12)},
@@ -261,7 +268,7 @@ const BT={at:0,i:0,n:0,bar:null,ph:[],up:[],box:true},trk=()=>duel?3:dojo?4:gore
 /* 一句 64 个十六分。弱起、反拍各占一两小节；奇数拍成组来，加起来还是整的 */
 const ODD=[[[6,6,4]],[[4,6,6]],[[6,4,6]],[[4,4,6],[6,6,6]],[[4,6],[6,4],[4,4,4]]],sum=a=>a.reduce((x,y)=>x+y,0);
 function phrase(){const a=[];let L=64;while(L>0){const k=pickOf([...Va.w]);if(k==="奇"){const o=pickOf(ODD),z=sum(o.map(sum));if(z>L)continue;for(const b of o)a.push([k,b]);L-=z}else for(let i=0,r=Math.min(L/16,1+(R()*2|0));i<r;i++){a.push([k,[4,4,4,4]]);L-=16}}return a}
-const stepT=()=>{const k=trk();return k===2?BT.T||.07:k<2?TS[1]*(k?1:1.05)*spd():TS[k]},noteAt=()=>{const k=trk(),v=k===2?BT.n%2?null:th(BT.n>>1):th(BT.n);return v&&k===3?[v[0],v[1],7-v[2]]:v||null};
+const stepT=()=>{const k=trk();return k===2?BT.T||.07:k<2?TS[1]*(k?1:1.05)*spd():k===4?TS[4]*gSong().tm:TS[k]},noteAt=()=>{const k=trk(),v=k===2?BT.n%2?null:th(BT.n>>1):th(BT.n);return v&&k===3?[v[0],v[1],7-v[2]]:v||null};
 function newBar(){
   if(trk()===2){const q=R();BT.sp=q<.5?"爆":q<.7?"沉":"抽";BT.T={爆:rnd(.054,.066),沉:rnd(.115,.15),抽:rnd(.06,.09)}[BT.sp]*Math.pow(spd(),1.1)}
   if(A.dl&&trk()<2)A.dl.delayTime.setTargetAtTime(stepT()*3,clk(),.2);
@@ -315,11 +322,25 @@ function bandStep(o,b){
     /* 没准什么时候整面墙突然没了，再砸回来 */
     if(R()<.014&&t-(A.cut||0)>3){const L=rnd(.12,.5);A.cut=t+L;for(const o of[A.hzG,A.merzG]){o.gain.cancelScheduledValues(t);o.gain.setValueAtTime(0,t)}A.scG.gain.setValueAtTime(0,t);hit("G",A.cut,.9,.6);hit("Z",A.cut,.9,.55,.3);A.slam=A.cut}}
   else if(k===4){
-    /* 粉色花园：轻轻地放着，旋律留一半给你自己打出来 */
-    const ci=bar4(BT.n),v=th(BT.n),c=BT.n>>6&1;
-    if(n===0){for(const z of PAD[ci])tone(t,hz(z),T*17,.035,"triangle",A.rev);tone(t,hz(LOW[ci]+12),T*12,.3,"sine",A.master)}if(n===10)tone(t,hz(LOW[ci]+19),T*5,.12,"sine",A.master);
-    if(v&&c===0)tone(t,hz(v[2]+24),.3+v[1]*.12,.2,"triangle",A.master);if(n%4===2)tone(t,hz(PAD[ci][n>>2]),.5,.055,"triangle",A.master);
-    if(n%8===0)hit("K",t,.2,.9,.1);if(n%8===4)hit("g",t,.12,1.2,.2);if(s%2===0)hit("h",t,.07)}
+    /* 花园：轻轻地放着，旋律留给你自己打。四片四种弹法，每片两段和弦换着来 */
+    const gs=gSong();if(BT.n%128===0)setSong(gs.s[BT.n>>7&1]);if(trn("伴奏"))return;
+    const ci=bar4(BT.n),v=th(BT.n),c=BT.n>>6&3,Y=j=>gy(ci,j);
+    if(n===0)for(const z of PAD[ci])tone(t,hz(z),T*17,.035,"triangle",A.rev);
+    if(GP===0){if(n===0)tone(t,hz(LOW[ci]+12),T*12,.3,"sine",A.master);if(n===10)tone(t,hz(LOW[ci]+19),T*5,.12,"sine",A.master);
+      if(v&&c===0)tone(t,hz(v[2]+24),.3+v[1]*.12,.2,"triangle",A.master);if(v&&c===2){tone(t,hz(v[2]+36),.3+v[1]*.12,.09,"triangle",A.master);tone(t+.02,hz(v[2]+24),.4,.08,"sine",A.rev)}
+      if(c===1?n%4===2:c===3?[3,6,9,14].includes(n):n%8===2)tone(t,c===3?Y(n%5+4):hz(PAD[ci][n>>2]),.5,.06,"triangle",A.master);
+      if(n%8===0)hit("K",t,.2,.9,.1);if(n%8===4)hit("g",t,.12,1.2,.2);if(s%2===0)hit("h",t,.07)}
+    else if(GP===1){/* 傍晚：弦一层一层铺，没有鼓 */
+      if(n===0||n===10)ton(t,hz(LOW[ci]+12)*(n?1.498:1),T*(n?6:11),n?.14:.3,"triangle",A.master);if(n===0)PAD[ci].forEach((z,i)=>ton(t+i*T*.5,hz(z)*1.003,T*13,.03,"sawtooth",A.rev));
+      if(c%2?n%2===0:n%4===0&&n<12)ton(t,Y((c%2?[0,2,4,5,7,5,4,2]:[0,3,5,6,5,6,3,0])[n>>1]+1),.7,.06,"triangle",n%4?A.rev:A.master);if(n===12&&c===3)ton(t,Y(8),1.2,.05,"sine",A.rev)}
+    else if(GP===2){/* 秋天：空，几下拨弦、几下木头 */
+      if(n===0)ton(t,hz(LOW[ci]+12),T*15,.32,"sine",A.master);if(n===6&&ci%2)ton(t,hz(LOW[ci]+24),T*6,.1,"triangle",A.master);
+      if([[0,3,6],[0,6,10,11],[2,6],[0,3,10]][(ci+c)%4].includes(n)){const f=Y(mot("秋",5,7));ton(t,f*2,.55,.09,"triangle",A.master);ton(t,f*2,.9,.05,"sine",A.rev)}
+      if(n===0||n===6||n===12&&c%2)hit("g",t,.13,1.7,.35);if(n===8)hit("K",t,.12,.8,.2)}
+    else{/* 早春：蹦蹦跳跳 */
+      if(n%4===0)ton(t,hz(LOW[ci]+12)*(n%8?1.498:1),.22,.3,"triangle",A.master);
+      if("x..x..x...x.x...x..x..x.x..x..x."[(c%2)*16+n]==="x")ton(t,Y(mot("春",6,6)+3)*2,.3,.07,"sine",n%3?A.master:A.rev);if(n===4||n===12)for(const z of PAD[ci])ton(t,hz(z+12),.12,.03,"triangle",A.master);
+      if(n%8===0)hit("K",t,.16,1.1,.1);if(n%4===2)hit("h",t,.09,1.2,.2);if(n===14&&c===3)hit("g",t,.12,1.4,.2)}}
   else{
     /* 倒影：同一句旋律照着水面翻过来，往下掉的变成往上爬 */
     const p=Z2(),ci=bar4(BT.n),v=th(BT.n);
@@ -806,7 +827,7 @@ function wheel(){
 function fire(o){
   const a=aimA,mad=fz>0,now=clk(),pw=clamp((now-P.ls)/(mad?Math.min(.075,U.rate*.5):U.rate),.6,2.4),n=Math.min(46,Math.round(U.pel*pw));P.ls=now;P.tap=0;o.used=1;if(Pul.Space){key.Space=false;delete Pul.Space}P.kick=1;const dk=trk()===4?"g":o.dr||"K",sp2={K:.26,S:.78,g:.42}[dk],bw={K:3,S:1.6,g:2}[dk];if(o.v)pluck(o,a);
   vib(trk()===2?rnd(55,110)|0:o.v&&o.v[1]>=6?Math.min(240,o.v[1]*o.T*600)|0:{K:65,S:95,g:45}[dk],o.v?1:0);P.vx-=Math.cos(a)*15;P.vy-=Math.sin(a)*15;const rv=P.rv>time;P.rv=0;P.mz=(dk==="K"?1.15:dk==="S"?1:.75)*(.8+pw*.25);P.mq=rnd(-.2,.2);punch(a+Math.PI,1.8+pw*1.1);jolt(1.4+pw*.6);for(let i=0;i<2;i++)Drp.push({x:P.x,y:P.y+4,z:9,vx:-Math.cos(a)*rnd(20,60)+rnd(-25,25),vy:-Math.sin(a)*rnd(20,50)+rnd(-20,20),vz:rnd(60,120),c:i?"#ffd34d":"#ff5f7f"});if(rv){link(P.x+Math.cos(a)*14,P.y+Math.sin(a)*14);punch(a+Math.PI,4)}
-  for(const bk of U.back?[0,Math.PI]:[0])for(let i=0;i<(rv?Math.min(60,n*2.4|0):n);i++){const q=a+bk+(rv?rnd(-.7,.7):(i/Math.max(1,n-1)-.5)*(mad?Math.max(.6,sp2):sp2))+rnd(-.05,.05),s=(dk==="K"?rnd(430,470):dk==="S"?rnd(340,450):rnd(300,480))+(rv?120:0);B.push({w:bw,x:P.x+Math.cos(a)*10,y:P.y+Math.sin(a)*10,vx:Math.cos(q)*s,vy:Math.sin(q)*s,t:U.range*rnd(.8,1.1)*(rv?1.35:1),p:U.pierce+(mad?4:0)+(rv?4:0),d:rv?duel?1.4:2:1,hit:[]})}S.shot(o.t,o.dr,pw,o.v);for(let j=1;j<=U.echo;j++)Eq.push({t:j*Math.max(.14,(o.T||.12)*2),n:Math.max(2,Math.round(n*.55)),sp:sp2,v:.55/j})}
+  for(const bk of U.back?[0,Math.PI]:[0])for(let i=0;i<(rv?Math.min(60,n*2.4|0):n);i++){const q=a+bk+(rv?rnd(-.7,.7):(i/Math.max(1,n-1)-.5)*(mad?Math.max(.6,sp2):sp2))+rnd(-.05,.05),s=(dk==="K"?rnd(430,470):dk==="S"?rnd(340,450):rnd(300,480))+(rv?120:0);if(B.length<900)B.push({w:bw,x:P.x+Math.cos(a)*10,y:P.y+Math.sin(a)*10,vx:Math.cos(q)*s,vy:Math.sin(q)*s,t:U.range*rnd(.8,1.1)*(rv?1.35:1),p:U.pierce+(mad?4:0)+(rv?4:0),d:rv?duel?1.4:2:1,hit:[]})}S.shot(o.t,o.dr,pw,o.v);for(let j=1;j<=U.echo;j++)Eq.push({t:j*Math.max(.14,(o.T||.12)*2),n:Math.max(2,Math.round(n*.55)),sp:sp2,v:.55/j})}
 function echoes(dt){for(const q of Eq){q.t-=dt;if(q.t>0)continue;const a=aimA;S.shot(0,"g",q.v);P.kick=Math.max(P.kick,.5);for(let i=0;i<q.n;i++){const b=a+(i/Math.max(1,q.n-1)-.5)*q.sp+rnd(-.05,.05);B.push({w:1.6,x:P.x+Math.cos(a)*10,y:P.y+Math.sin(a)*10,vx:Math.cos(b)*400,vy:Math.sin(b)*400,t:U.range*rnd(.8,1.1),p:U.pierce,d:.8,hit:[]})}}Eq=Eq.filter(q=>q.t>0)}
 /* 打中一只，拐去旁边没挨过的那只 */
 function hopTo(b){let v=null,bd=78;for(const e of E){if(e.hp<=0||e.hid||b.hit.includes(e))continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<bd){bd=d;v=e}}if(!v)return false;const a=Math.atan2(v.y-b.y,v.x-b.x),q=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*q;b.vy=Math.sin(a)*q;b.t=Math.max(b.t,bd/q+.03);b.n=(b.n||0)+1;return true}
@@ -1026,7 +1047,13 @@ function windPt(x,y,r){for(const p of Ptl){const d=Math.hypot(p.x-x,p.y-y);if(d<
 function movePt(dt){const d=Math.exp(-2.7*dt);for(const p of Ptl){if(p.z>0||p.vz>0){p.p+=dt*4;p.vz=Math.max(p.vz-150*dt,-15-6*Math.sin(p.p));p.vx=p.vx*d+(Math.sin(p.p)*26-7)*dt;p.vy*=d;p.x+=(p.vx+Math.sin(p.p)*9)*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.r+=p.vr*dt;p.vr*=d;if(p.z<=0){p.z=0;p.vz=0;p.vx*=.3;p.vy*=.3}}else{p.t+=dt;p.vx*=d*d;p.vy*=d*d;p.x+=p.vx*dt;p.y+=p.vy*dt}}Ptl=Ptl.filter(p=>p.t<p.l)}
 function drawPt(up){for(const p of Ptl)if(p.z>0===up){g.globalAlpha=clamp((p.l-p.t)/1.2,0,1);g.drawImage(petalSpr(p.c,((p.r%8+8)%8)|0,p.b),Math.round(p.x-5.5),Math.round(p.y-p.z-5.5))}g.globalAlpha=1}
 /* 小白花还是原来那样。[几瓣, 长, 宽] */
-let FWi=0,FWj=0;const FP=[3,5,6,4,7,8,9,3,10,3,11,12,13,14,15,16],CBK="2,7,9,13".split(",").map(Number),FK=[,{o:"#d98aa8",c:["#f7a3c0","#ffe9f0","#ffffff"],tip:1,S:[[8,9.8,4.4]]}],FS=new Map;
+let FWi=0,FWj=0;/* 一片四朵大花，按性子凑：向阳的、傍晚的、秋天的、早春的。[横着离中间多远, 高低, 哪种] */
+const GD=[{big:[[0,62,1],[-100,108,0],[104,98,2],[58,170,3]],sm:[[-46,150],[34,120],[-120,186],[150,160],[-4,194]],bg:["#ffe9ef","#ffd6e3"],bl:["#ffdfe9","#ffcfdf","#fff0f4","#fbd3e4"],tr:["#cf7196","#ffa9c6","#ffcadb","#fff0f5"]},
+    {big:[[-84,86,13],[26,64,14],[122,112,8],[-30,170,6]],sm:[[70,150],[-120,150],[60,196],[160,176]],bg:["#f3e9ff","#dccdf6"],bl:["#e9dcff","#d9c8f4","#f8f2ff","#e3d2f8"],tr:["#7d63b8","#b79af0","#d3c0fa","#f3ecff"]},
+    {big:[[-100,124,12],[-14,64,15],[96,76,5],[72,170,11]],sm:[[-50,160],[10,128],[150,140],[-110,190]],bg:["#fff5e0","#ffe4bc"],bl:["#ffeed2","#ffdfb4","#fffaf0","#fbe3c4"],tr:["#c27a22","#f2b544","#ffd77a","#fff2c4"]},
+    {big:[[-66,72,9],[58,64,4],[130,122,10],[-84,168,7]],sm:[[20,120],[60,160],[-10,190],[120,188]],bg:["#ecfbf4","#cdeedd"],bl:["#dcf6e9","#c6ebd8","#f4fdf9","#d2efe5"],tr:["#8fb9a8","#e2f3ea","#f5fcf8","#ffffff"]}],GF=[];
+let edT=0;
+const FP=[3,5,6,4,7,8,9,3,10,3,11,12,13,14,15,16],CBK="2,7,9,13".split(",").map(Number),FK=[,{o:"#d98aa8",c:["#f7a3c0","#ffe9f0","#ffffff"],tip:1,S:[[8,9.8,4.4]]}],FS=new Map;
 /* 大花是真算出来的：每片花瓣是一张弯的面，按法线和光的方向算明暗，前面挡后面，再缩成小图。0 雏菊 1 向日葵 2 绣球 3 粉的大波斯菊 4 深蓝的桔梗 5 橙百合 6 西番莲
    7 蒲公英 8 虞美人 9 铃兰 10 水仙 11 刺芹 12 彼岸花 13 羽扇豆 14 玫瑰 15 菊花 */
 const F3=(()=>{
@@ -1142,7 +1169,7 @@ function flHit(e,dmg,a,pow){
 function flUp(e,dt,dx,dy,d){
   e.gr=Math.min(1,e.gr+dt*1.5);e.ux+=(-e.sx*210-e.ux*9)*dt;e.uy+=(-e.sy*210-e.uy*9)*dt;e.sx=clamp(e.sx+e.ux*dt,-13,13);e.sy=clamp(e.sy+e.uy*dt,-10,10);e.fl-=dt;e.ph+=dt;if(e.stun>0)e.stun-=dt;
   for(const p of e.pt)if(p.g<1){if(p.w>0)p.w-=dt;else p.g=Math.min(1,p.g+dt*2.4)}
-  if(e.fw>1){e.x=e.x0;e.y=e.y0;e.vx=e.vy=e.hz=e.rot=0;e.act=null;if(e.sh&&!(e.stun>0)){e.nt-=dt;e.warn=e.nt<.5?1:0;if(e.nt<=0){e.nt=rnd(3.4,5.4);e.warn=0;e.ux-=dx/d*120;D.push({x:e.x,y:e.y,vx:dx/d*92,vy:dy/d*92,t:4})}}return}
+  if(e.fw>1){e.x=e.x0;e.y=e.y0;e.vx=e.vy=e.hz=e.rot=0;e.act=null;if(e.sh&&!trn("花会打人")&&!(e.stun>0)){e.nt-=dt;e.warn=e.nt<.5?1:0;if(e.nt<=0){e.nt=rnd(3.4,5.4);e.warn=0;e.ux-=dx/d*120;D.push({x:e.x,y:e.y,vx:dx/d*92,vy:dy/d*92,t:4})}}return}
   if(e.act)doAct(e,dt,dx,dy,d);else{const q=Math.hypot(e.x0-e.x,e.y0-e.y);if(q>3){e.x+=(e.x0-e.x)/q*14*dt;e.y+=(e.y0-e.y)/q*14*dt}}
   const dr=Math.exp(-7*dt);e.x=clamp(e.x+e.vx*dt,e.r,W-e.r);e.y=clamp(e.y+e.vy*dt,e.r,H-e.r);e.vx*=dr;e.vy*=dr}
 const back=k=>{const c=1.9;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)};
@@ -1161,12 +1188,12 @@ function drawFl(e){
     if(!bk)g.drawImage(co,-Z,-Z)}
   else{dot(0,0,2,"#5fa868");for(const p of e.pt)if(p.g>.02){const t=petalImg(1,0,p.r,p.i,fl),k=back(p.g),z=t.z*k;if(k>.98&&k<1.02)g.drawImage(t,-t.z,-t.z);else g.drawImage(t,-z,-z,z*2,z*2)}heart(g,1,0)}
   g.restore()}
-function gardenFloor(){
+function gardenFloor(){const gd=GD[GP];if(GF[GP]){mg.drawImage(GF[GP],0,0);return}
   const q=mg,el=(x,y,a,b,c)=>{q.fillStyle=c;q.beginPath();q.ellipse(x,y,a,b,0,0,7);q.fill()};
-  const v=q.createLinearGradient(0,0,W*.4,H);v.addColorStop(0,"#ffe9ef");v.addColorStop(1,"#ffd6e3");q.fillStyle=v;q.fillRect(0,0,W,H);
-  for(let i=0;i<44;i++)el(R()*W,R()*H,rnd(18,56),rnd(7,20),pickOf(["#ffdfe9","#ffcfdf","#fff0f4","#fbd3e4"]));
+  const v=q.createLinearGradient(0,0,W*.4,H);v.addColorStop(0,gd.bg[0]);v.addColorStop(1,gd.bg[1]);q.fillStyle=v;q.fillRect(0,0,W,H);
+  for(let i=0;i<44;i++)el(R()*W,R()*H,rnd(18,56),rnd(7,20),pickOf(gd.bl));
   /* 踏石小路 */
-  for(let i=0;i<19;i++){const t=i/18,x=-8+t*(W+16),y=176+Math.sin(t*5.2)*24-t*26+rnd(-2,2),r=rnd(7,10);el(x,y+2,r+1,r*.56+1,"#d79ab2");el(x,y,r,r*.54,"#fff6ee");el(x-2,y-1,r*.5,r*.22,"#ffffff")}
+  for(let i=0;i<19;i++){const t=i/18,x=-8+t*(W+16),y=176+Math.sin(t*5.2)*24-t*26+rnd(-2,2),r=rnd(7,10);el(x,y+2,r+1,r*.56+1,GP?gd.tr[0]+"88":"#d79ab2");el(x,y,r,r*.54,"#fff6ee");el(x-2,y-1,r*.5,r*.22,"#ffffff")}
   for(let i=0;i<130;i++){const x=R()*W|0,y=R()*H|0;q.fillStyle=pickOf(["#f9bcd0","#fff7fa","#bfe0b6"]);q.fillRect(x,y,1,3);q.fillRect(x+2,y+1,1,2)}
   for(let i=0;i<26;i++){const x=R()*W,y=rnd(40,H-20),c=pickOf(["#fff","#ffa9c6","#fff","#f0b2e4"]);for(let j=0;j<5;j++)flower(q,x+rnd(-11,11)|0,y+rnd(-6,6)|0,c,rnd(.8,1.3))}
   for(let i=0;i<150;i++){q.fillStyle=pickOf(["#ffffffcc","#ff9dbfaa","#ffb9d0"]);q.fillRect(R()*W|0,R()*H|0,2,1)}
@@ -1174,13 +1201,20 @@ function gardenFloor(){
   const ball=(x,y,k)=>{const t=F3.full(2),z=t.z*k;q.imageSmoothingQuality="high";q.drawImage(t,x-z,y-z,z*2,z*2)},bush=(x,y,n,w)=>{for(let i=0;i<n*2;i++)leaf(q,x+rnd(-w,w),y+rnd(-2,5),rnd(-2.9,-.25),rnd(6,10),rnd(1.8,2.6));const L=[];for(let i=0;i<n;i++)L.push([x+rnd(-w,w),y+rnd(-9,1)]);L.sort((a,b)=>a[1]-b[1]);const c=R()<.45;for(const[a,b]of L)if(c&&R()<.6)ball(a,b-2,rnd(.4,.55));else bloomAt(q,Math.round(a),Math.round(b),1,rnd(.5,.82))};
   for(let x=92;x<W;x+=rnd(40,62))bush(x,H-4,6+R()*4|0,18);for(const[x,y]of[[3,150],[4,196],[W-3,118],[W-4,166]])bush(x,y,5,9);
   /* 樱花树 */
-  const tree=(x,y,z)=>{el(x,y+2,20*z,5*z,"#e08fb077");q.strokeStyle="#6d4250";q.lineCap="round";for(const[a,b,w]of[[0,-24,6],[-13,-33,3.4],[13,-34,3.4]]){q.lineWidth=w*z;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x,y+b*.5*z,x+a*z,y+b*z);q.stroke()}
-    const B=[];for(let i=0;i<24;i++){const a=R()*6.28,d=Math.sqrt(R());B.push([x+Math.cos(a)*d*31*z,y-40*z+Math.sin(a)*d*17*z,rnd(8,13)*z])}for(const[a,b,r]of B)el(a,b+2.5,r+1.4,r+.6,"#cf7196");for(const[a,b,r]of B)el(a,b,r,r*.92,"#ffa9c6");for(const[a,b,r]of B)el(a-r*.2,b-r*.3,r*.66,r*.56,"#ffcadb");for(const[a,b,r]of B)if(R()<.7)el(a-r*.3,b-r*.45,r*.32,r*.24,"#fff0f5");
-    for(let i=0;i<50*z;i++){q.fillStyle=pickOf(["#fff","#ffd9e6","#f38cb1"]);q.fillRect(x+rnd(-32,32)*z|0,y-40*z+rnd(-18,18)*z|0,2,1)}for(let i=0;i<46;i++){q.fillStyle=pickOf(["#ffb3cc","#fff"]);q.fillRect(x+rnd(-40,40)*z|0,y+rnd(-5,14)|0,2,1)}};
-  tree(34,62,1.15);tree(370,56,1.05);tree(122,28,.8);tree(286,24,.75)}
-function startDojo(){audio();duel=0;dojo=1;setSong(BASE);reset();U=kit(1);left=0;wave=1;E=[];Box=[];Ptl=[];Seed=[];gardenFloor();state="play";P.x=W/2;P.y=126;
-  for(const[x,y,c]of[[0,50,1],[-55,58,4],[55,58,3],[-105,83,0],[105,82,2],[-151,117,5],[151,116,8],[-172,66,11],[172,66,10],[0,176,7],[-61,174,12],[61,174,13],[-118,171,6],[118,171,9],[-62,117,14],[62,117,15]])flower2(W/2+x,y,1,c).sh=c===1;for(const[x,y]of[[-106,136],[106,136],[-186,112],[187,112],[-90,202],[90,202],[-31,204],[31,204]])flower2(W/2+x,y,0,0);E.forEach((e,i)=>e.gr=-i*.08);while(Petal.length<54)Petal.push({x:R()*W,y:R()*H,p:R()*6});petals(W/2,150,0,60,260,3.14)}
-function dojoUp(dt){for(const o of Seed)o.t-=dt;for(const o of Seed)if(o.t<=0){for(let i=0;i<20;i++){const x=rnd(30,W-30),y=rnd(70,H-26);if(Math.hypot(x-P.x,y-P.y)>46&&E.every(e=>Math.hypot(x-e.x,y-e.y)>e.r+18)){flower2(x,y,0,o.ci);petals(x,y,-1.57,4,40,1.5);break}}}Seed=Seed.filter(o=>o.t>0)}
+  const tree=(x,y,z)=>{el(x,y+2,20*z,5*z,gd.tr[0]+"66");q.strokeStyle="#6d4250";q.lineCap="round";for(const[a,b,w]of[[0,-24,6],[-13,-33,3.4],[13,-34,3.4]]){q.lineWidth=w*z;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x,y+b*.5*z,x+a*z,y+b*z);q.stroke()}
+    const B=[];for(let i=0;i<24;i++){const a=R()*6.28,d=Math.sqrt(R());B.push([x+Math.cos(a)*d*31*z,y-40*z+Math.sin(a)*d*17*z,rnd(8,13)*z])}for(const[a,b,r]of B)el(a,b+2.5,r+1.4,r+.6,gd.tr[0]);for(const[a,b,r]of B)el(a,b,r,r*.92,gd.tr[1]);for(const[a,b,r]of B)el(a-r*.2,b-r*.3,r*.66,r*.56,gd.tr[2]);for(const[a,b,r]of B)if(R()<.7)el(a-r*.3,b-r*.45,r*.32,r*.24,gd.tr[3]);
+    for(let i=0;i<50*z;i++){q.fillStyle=pickOf(["#fff",gd.tr[2],gd.tr[0]]);q.fillRect(x+rnd(-32,32)*z|0,y-40*z+rnd(-18,18)*z|0,2,1)}for(let i=0;i<46;i++){q.fillStyle=pickOf([gd.tr[1],"#fff"]);q.fillRect(x+rnd(-40,40)*z|0,y+rnd(-5,14)|0,2,1)}};
+  tree(34,62,1.15);tree(370,56,1.05);tree(122,28,.8);tree(286,24,.75);
+  /* 两边各一块木牌：这边还有 */
+  for(const d of[-1,1]){const x=d<0?15:W-15,y=d<0?168:112;el(x,y+17,9,2.4,"#5a304033");q.fillStyle="#6d4a34";q.fillRect(x-2,y+2,4,15);for(const[k,c]of[[1.5,"#6d4a34"],[0,"#e8c48c"]]){q.fillStyle=c;q.beginPath();q.moveTo(x-d*(10+k),y-7-k);q.lineTo(x+d*(4+k*.5),y-7-k);q.lineTo(x+d*(12+k*1.4),y);q.lineTo(x+d*(4+k*.5),y+7+k);q.lineTo(x-d*(10+k),y+7+k);q.fill()}q.fillStyle="#8a5c3a";q.fillRect(d<0?x-6:x-6,y-1,12,2);q.fillRect(x+d*3-1,y-3,2,6)}
+  const c=mk(W,H);c.getContext("2d",{willReadFrequently:true}).drawImage(meadow,0,0);GF[GP]=c}
+function startDojo(){audio();duel=0;dojo=1;GP=0;GF.length=0;sheet=-1;reset();applyT();left=0;wave=1;Box=[];Ptl=[];state="play";while(Petal.length<54)Petal.push({x:R()*W,y:R()*H,p:R()*6});patch();P.x=W/2-20;P.y=142;petals(W/2,150,0,60,260,3.14)}
+/* 种上这一片的花 */
+function patch(){const gd=GD[GP];setSong(gSong().s[0]);BT.n=0;BT.bar=null;BT.ph=[];E=[];B=[];D=[];Seed=[];Pk=[];P.hook=null;P.atk=null;for(const k in MOT)delete MOT[k];gardenFloor();
+  gd.big.forEach(([x,y,c],i)=>flower2(W/2+x,y,1,c).sh=i===1-(GP?0:1)?1:0);for(const[x,y]of gd.sm)flower2(W/2+x,y,0,0);E.forEach((e,i)=>e.gr=-i*.05)}
+/* 走到边上，过去就是下一片 */
+function walkOn(d){GP=(GP+d+4)%4;patch();P.x=d>0?M+10:W-M-10;edT=0;const c=FP[GD[GP].big[0][2]];for(let i=0;i<70;i++){petals(d>0?rnd(-20,W*.5):rnd(W*.5,W+20),R()*H,d>0?0:3.14,1,360,.35,R()<.5?c:3)}S.link()}
+function dojoUp(dt){const ed=P.x<=M+.6&&(P.mx<-.3||P.dash>0&&P.dx<0)?-1:P.x>=W-M-.6&&(P.mx>.3||P.dash>0&&P.dx>0)?1:0;edT=ed?edT+dt:0;if(edT>.12){walkOn(ed);return}if(trn("啸叫一直满"))meter=100;if(trn("出招不用等"))P.dcd=P.pcd=P.hcd=P.kcd=Math.min(0,P.dcd);for(const o of Seed)o.t-=dt;for(const o of Seed)if(o.t<=0){for(let i=0;i<20;i++){const x=rnd(30,W-30),y=rnd(70,H-26);if(Math.hypot(x-P.x,y-P.y)>46&&E.every(e=>Math.hypot(x-e.x,y-e.y)>e.r+18)){flower2(x,y,0,o.ci);petals(x,y,-1.57,4,40,1.5);break}}}Seed=Seed.filter(o=>o.t>0)}
 const rugAt=()=>{const x=mouse.x-78,y=mouse.y-150,c=Math.cos(.13),n=Math.sin(.13);return Math.abs(x*c-y*n)<35&&Math.abs(x*n+y*c+1)<22};
 
 /* ---------- 每帧 ---------- */
@@ -1193,7 +1227,7 @@ function update(dt){
   if(state==="play"&&U.cym)for(let i=0;i<U.cym;i++){const a=cymA+i/U.cym*6.283,x=P.x+Math.cos(a)*36,y=P.y+Math.sin(a)*30;for(const e of [...E])if(e.hp>0&&!(e.cy>time)&&Math.hypot(e.x-x,e.y-y)<e.r+7){e.cy=time+.14;hurtE(e,3,a+1.57,110)}}
   if(state==="play"){
     P.inv-=dt;P.cd-=dt;P.dcd-=dt;P.dash-=dt;P.kick=Math.max(0,P.kick-dt*6);P.par-=dt;P.pcd-=dt;P.hcd-=dt;P.kcd-=dt;P.kk-=dt;
-    let mx=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0),my=(key.KeyS||key.ArrowDown?1:0)-(key.KeyW||key.ArrowUp?1:0);if(TV.on){mx=TV.x;my=TV.y}const ml=Math.hypot(mx,my)||1;mx/=ml;my/=ml;
+    let mx=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0),my=(key.KeyS||key.ArrowDown?1:0)-(key.KeyW||key.ArrowUp?1:0);if(TV.on){mx=TV.x;my=TV.y}const ml=Math.hypot(mx,my)||1;mx/=ml;my/=ml;P.mx=mx;
     if((key.ShiftLeft||key.ShiftRight)&&P.dcd<=0&&can("撞")){const a=mx||my?Math.atan2(my,mx):aimA;P.dash=.2;P.dcd=duel?.72:.5;P.dt0=time;P.sl=0;P.hit=new Set;P.inv=Math.max(P.inv,duel?.25:.35);P.dx=Math.cos(a);P.dy=Math.sin(a)}
     if(P.dash>0){P.x+=P.dx*430*dt*(1-.35*P.wd);P.y+=P.dy*430*dt*(1-.35*P.wd)}else{const mv=U.sp*(1-.5*P.wd)*(P.atk?MOVE[P.atk.k]:P.chg>.2?.6:1);P.x+=(mx*mv+P.vx)*dt;P.y+=(my*mv+P.vy)*dt}
     const dr=Math.exp(-8*dt);P.vx*=dr;P.vy*=dr;P.x=clamp(P.x,M,W-M);P.y=clamp(P.y,M+4,H-M);wade(P,P.x,P.y+9,9,P.dash>0?260:mx||my?U.sp*.6:0,dt);if(P.wd>.3){feet=0;if(P.blood>0){P.blood=Math.max(0,P.blood-dt*.35);if(R()<dt*20)ink2(P.x+rnd(-5,5),P.y+rnd(0,8),3,.1*P.blood+.03)}}
@@ -1210,7 +1244,7 @@ function update(dt){
     if((key.KeyC||key.KeyL)&&!P.hook&&P.hcd<=0&&!P.atk&&can("勾")){P.hook={x:P.x,y:P.y,a:aimA,t:0,got:[],back:0};P.hcd=.8;S.twang()}if(P.hook)moveHook(dt);
     echoes(dt);if(key.KeyX&&P.kcd<=0&&!P.atk&&can("踢"))kick();eggs(dt);
     if(P.atk)melee(dt);if(duel)zMove(dt);
-    const hold=!!(mouse.l||key.Space);if(hold&&!P.hw)P.tap=1;P.hw=hold;if(hold&&!P.atk&&P.chg<.2&&P.par<=0){const now=clk(),o=BT.up.find(o=>!o.used&&o.t<=now+.017&&o.t>now-.03&&(P.tap||isHit(o)));if(o)fire(o)}
+    const hold=!!(mouse.l||key.Space);if(hold&&!P.hw)P.tap=1;P.hw=hold;if(hold&&!P.atk&&P.chg<.2&&P.par<=0){const iv=dojo?trn("攻击间隔"):0;if(iv){P.fa=Math.min(.05,(P.fa||0)+dt);if(clk()-P.ls>=iv-.004)fire({t:clk(),dr:"g",T:.12,v:0})}const now=clk(),o=iv?0:BT.up.find(o=>!o.used&&o.t<=now+.017&&o.t>now-.03&&(P.tap||isHit(o)));if(o)fire(o)}
     if(endless()){if(left>0&&!big&&left<=WN*.32){big=1;spawnT=1.9;S.horn()}if(left<=0){breath+=dt;if(breath>7||breath>1&&E.length<8)nextWave()}}
     if(left>0){spawnT-=dt;if(spawnT<=0&&E.length<capN(wave)){const n=Math.min(left,packN(wave)),s=R()*4|0,q=R();for(let i=0;i<n;i++){const u=clamp(q+rnd(-.22,.22),0,1);const[kk,ss]=choose();spawn(kk,s<2?u*W:s===2?-rnd(8,30):W+rnd(8,30),s<2?(s?-rnd(8,30):H+rnd(8,30)):u*H,0,ss)}left-=n;spawnT=endless()?big?.26:Math.max(.4,1-wave*.025):(E.length<capN(wave)*.35?.5:1)*Math.max(.24,1.5-wave*.14)}}
     else if(dojo)dojoUp(dt);else if(mode&&!E.length&&!Ko.length&&!duel){breath+=dt;if(breath>.6&&!offers.length)offer();for(let i=0;i<offers.length;i++){const o=offers[i];o.t+=dt;if(o.t>.5&&Math.hypot(o.x-P.x,o.y-P.y)<15){take(i);break}}}
@@ -1442,8 +1476,8 @@ function render(){
   if(buzz){const t=performance.now()/1000;ox=Math.round(Kx+Math.sin(t*61)*shakeV*.55);oy=Math.round(Ky+Math.cos(t*49)*shakeV*.55);g.translate(ox,oy)}
   g.drawImage(meadow,0,0);
   if(state==="play"&&wave===1&&time-runT>(mode?60:14));else if(state==="play"&&wave===1&&!offers.length&&!duel&&!dojo&&touch){const q="#5f9a4c";(mode?["拖着 走","点一下 弹反"]:["拖着 走","甩一下 撞","点一下 弹反"]).forEach((v,i)=>px(v,W/2-92,H/2-52+i*18,q));(mode?[chair?"圆钮 打":"圆钮 打 拖着瞄"]:[chair?"圆钮 打":"圆钮 打 拖着瞄","旁边上滑 踢","下滑 勾过来","横划 抡","画圈 转着抡","来回划 飞拨片","攒满双击 叫"]).forEach((v,i)=>px(v,W/2+84,H/2-34+i*16,q))}
-  else if(state==="play"&&wave===1&&!offers.length&&!duel&&!dojo){const q="#5f9a4c";px("WASD 走",W/2,H/2+26,q);px("空格 打",W/2-96,H/2-20,q);if(!mode){px("Shift 撞",W/2+96,H/2-20,q);px("E 叫",W/2+96,H/2+6,q);px("F 抡 按住转",W/2-96,H/2+46,q);px("R 飞拨片",W/2-96,H/2-52,q);px("C 勾过来",W/2+96,H/2-52,q);px("X 踢",W/2+96,H/2+46,q)}px("Q 弹反",W/2,H/2-44,q)}
-  if(state==="title")titleArt();drawBlood();if(gore>1&&state==="play"&&!dojo)rip();edge(ox,oy);if(state!=="title")paintP();if(duel)drawDuel();else if(!dojo)drawPond();if(Ptl.length)drawPt(false);
+  else if(state==="play"&&wave===1&&!offers.length&&!duel&&!dojo){const q="#5f9a4c";px(kmove()+" 走",W/2,H/2+26,q);px(kn("Space")+" 打",W/2-96,H/2-20,q);if(!mode){px(kn("ShiftLeft")+" 撞",W/2+96,H/2-20,q);px(kn("KeyE")+" 叫",W/2+96,H/2+6,q);px(kn("KeyF")+" 抡 按住转",W/2-96,H/2+46,q);px(kn("KeyR")+" 飞拨片",W/2-96,H/2-52,q);px(kn("KeyC")+" 勾过来",W/2+96,H/2-52,q);px(kn("KeyX")+" 踢",W/2+96,H/2+46,q)}px(kn("KeyQ")+" 弹反",W/2,H/2-44,q)}
+  if(state==="title")titleArt();drawBlood();if(gore>1&&state==="play"&&!dojo)rip();edge(ox,oy);if(state!=="title")paintP();if(duel)drawDuel();else if(dojo)drawPaper();else drawPond();if(Ptl.length)drawPt(false);
   if(state==="title"){sunny();if((performance.now()/600|0)%2)ink("点击",W/2,168,"#fff");drawModes();drawBuzz();if(rugAt()&&R()<.3)petals(78+rnd(-32,32),150+rnd(-18,18),-1.57,1,60,1.2);if(Ptl.length){movePt(.016);drawPt(false);drawPt(true)}cursor();return}
   if(fz>0&&state==="play"){const v=g.createRadialGradient(W/2,H/2,110,W/2,H/2,230);v.addColorStop(0,"#c4001e00");v.addColorStop(1,"#e8002a66");g.globalAlpha=Math.min(1,fz);g.fillStyle=v;g.fillRect(-20,-20,W+40,H+40);g.globalAlpha=1}
   for(const o of Gb)if(o.z<=0&&!(o.sk>=0)&&!o.flo)drawGib(g,o,o.x,o.y);
@@ -1471,12 +1505,12 @@ function render(){
   if(Twk.length)drawTwk();if(Note.length)notes();
   g.setTransform(1,0,0,1,0,0);if(state==="dead"||state==="won")light();
   drawBun();if(combo>2){g.save();g.translate(6,16);const k=1+cPop*.28;g.scale(k,k);ink(""+combo,0,-12,fz>0&&(time*6|0)%2||cPop>.75?"#ff5f7f":"#fff",24,0);g.restore()}cPop*=.86;
-  if(state==="play"&&U.has.叫&&meter>=100&&!offers.length&&(time*3|0)%2)ink(touch?"叫":"E",P.x,P.y-36,"#ffe07a");
+  if(state==="play"&&U.has.叫&&meter>=100&&!offers.length&&(time*3|0)%2)ink(touch?"叫":kn("KeyE"),P.x,P.y-36,"#ffe07a");
   if(state==="play"&&P.no&&time-P.no.t<.7&&!offers.length)ink("还没捡到 "+P.no.k,P.x,P.y-36,"#fff");
   if(state==="play")drawChair();if(state==="play"&&!duel&&!dojo)drawRun();if(duel&&state==="play")drawBar();if((mode||duel)&&!dojo&&state==="play")for(let i=0;i<5;i++){const x=8+i*9,y=32,c=i<P.hp?"#e0233f":"#3a1c2866";g.fillStyle="#3a1c28";if(i<P.hp){g.fillRect(x-1,y,8,4);g.fillRect(x,y-1,2,1);g.fillRect(x+4,y-1,2,1);g.fillRect(x,y+4,6,1);g.fillRect(x+1,y+5,4,1);g.fillRect(x+2,y+6,2,1)}g.fillStyle=c;g.fillRect(x,y,2,1);g.fillRect(x+4,y,2,1);g.fillRect(x,y+1,6,2);g.fillRect(x+1,y+3,4,1);g.fillRect(x+2,y+4,2,1)}
   if(duel&&(state==="dead"||state==="won")){if(state==="won"&&deadT>1.5&&deadT<8){ink("？？？",W/2,58,"#fff",24);ink((duelT/60|0)+" 分 "+(duelT%60|0)+" 秒",W/2,92,"#fff")}if(deadT>1.2&&uiOn()&&(performance.now()/600|0)%2)ink("点击",W/2,H-20,"#fff");if(state==="dead"&&deadT>1.2&&uiOn()&&!touch)px("Esc 回去",6,H-18,"#fff",12,0)}
   else if(state==="dead"){if(deadT<5){ink("第 "+wave+" 轮",W/2,70,"#fff",24);ink(kills+" 只",W/2,104,"#fff")}if(deadT>1.2&&uiOn()&&(performance.now()/600|0)%2)ink("点击",W/2,H-20,"#fff");if(deadT>1.2&&uiOn()){drawModes();drawBuzz()}}
-  if(state==="pause"){ink("停",W/2,H/2-30,"#fff",24);if(!duel&&!dojo){bag();drawRun()}drawBuzz()}else if(dojo){drawBuzz();if(!touch)px("Esc 回去",6,H-18,"#b04a7a",12,0)}if(state==="play"&&tgt&&tgt.hp>0){const r=Math.round((tgt.r||10)+4),x=Math.round(tgt.x),y=Math.round(tgt.y);g.fillStyle="#fff";for(const i of[-1,1])for(const j of[-1,1]){g.fillRect(x+i*r-(i>0?2:0),y+j*r,3,1);g.fillRect(x+i*r,y+j*r-(j>0?2:0),1,3)}}
+  if(state==="pause"&&sheet>=0)drawSheet();else if(state==="pause"){ink("停",W/2,H/2-30,"#fff",24);if(!duel&&!dojo){bag();drawRun()}drawBuzz()}else if(dojo){drawBuzz();if(!touch)px("Esc 回去",6,H-18,"#b04a7a",12,0)}if(state==="play"&&tgt&&tgt.hp>0){const r=Math.round((tgt.r||10)+4),x=Math.round(tgt.x),y=Math.round(tgt.y);g.fillStyle="#fff";for(const i of[-1,1])for(const j of[-1,1]){g.fillRect(x+i*r-(i>0?2:0),y+j*r,3,1);g.fillRect(x+i*r,y+j*r-(j>0?2:0),1,3)}}
   if(state==="dead"||state==="won"?uiOn():state!=="play"||time-moved<1.5)cursor()}
 function cursor(){if(touch)return;const x=Math.round(mouse.x),y=Math.round(mouse.y);g.fillStyle="#3a1c28";g.fillRect(x-1,y-1,4,4);g.fillStyle="#fff";g.fillRect(x,y,2,2)}
 /* 标题：字自己往下滴血 */
@@ -1514,7 +1548,40 @@ function offer(){bloom();breath=0;fz=Math.min(fz,.3);const oy=touch?P.y>98?58:11
 function bag(){const m=new Map;for(const k of U.log)m.set(k,(m.get(k)||0)+1);const a=[...m].map(([k,n])=>n>1?k+"×"+n:k);for(let i=0;i<a.length;i+=6)ink(a.slice(i,i+6).join("  "),W/2,H/2+8+i/6*16,"#ffe3ec")}
 function take(i){const o=offers[i];if(!o)return;o.u[2]();U.log.push(o.u[0]);S.eat();Ring.push({x:o.x,y:o.y,r:3,to:40,t:0,d:.25});offers=[];nextWave()}
 function start(){audio();vib([90,50,180],2);duel=dojo=0;Ptl=[];reset();state="play"}
-function toTitle(){duel=dojo=0;Ptl=[];setSong(BASE);reset();E=[];Box=[];state="title";drips=null}
+/* 每一项第一个是原样。只在花园里算数 */
+const TRO=[["攻击间隔",["跟着拍子",0],["0.5 秒",.5],["0.3 秒",.3],["0.2 秒",.2],["0.1 秒",.1],["0.05 秒",.05],["不停",.001]],["一枪几颗",["9 颗",9],["1 颗",1],["4 颗",4],["18 颗",18],["30 颗",30],["46 颗",46]],["打多远",["正常",.25],["远",.4],["很远",.65],["满场",1.1]],["穿几个",["2 个",2],["6 个",6],["全穿",99]],["多大劲",["正常",1],["3 倍",3],["10 倍",10]],["走多快",["正常",112],["快",170],["飞快",260]],["出招不用等",["关",0],["开",1]],["啸叫一直满",["关",0],["开",1]],["花会打人",["开",0],["关",1]],["伴奏",["开",0],["关",1]]],
+  TRV={};try{Object.assign(TRV,JSON.parse(localStorage.getItem("howlTrain")||"{}"))}catch(e){}
+function trn(n){const o=TRO.find(o=>o[0]===n);return(o[1+(TRV[n]|0)]||o[1])[1]}
+function applyT(){U=kit(1);U.pel=trn("一枪几颗");U.range=trn("打多远");U.pierce=trn("穿几个");U.dmg=trn("多大劲");U.sp=trn("走多快");const i=trn("攻击间隔");if(i)U.rate=clamp(i,.06,.5)}
+/* 键位：左边是游戏认的键，右边是手上按的键。哪儿都算数 */
+const KA=[["往上","KeyW"],["往左","KeyA"],["往下","KeyS"],["往右","KeyD"],["开火","Space"],["撞","ShiftLeft"],["抡","KeyF"],["弹反","KeyQ"],["拨片","KeyR"],["勾","KeyC"],["踢","KeyX"],["叫","KeyE"],["震动","KeyV"],["静音","KeyM"]],KB={};
+const keyReset=()=>{for(const[,c]of KA)KB[c]=c};keyReset();try{const o=JSON.parse(localStorage.getItem("howlKeys")||"{}");for(const[,c]of KA)if(typeof o[c]==="string")KB[c]=o[c]}catch(e){}
+const kmap=p=>{for(const[,c]of KA)if(KB[c]===p)return c;return KA.some(a=>a[1]===p)?"":p},
+  kn=c=>{const p=KB[c]||c;return({Space:"空格",ShiftLeft:"Shift",ShiftRight:"右Shift",ControlLeft:"Ctrl",ControlRight:"右Ctrl",AltLeft:"Alt",AltRight:"右Alt",Enter:"回车",Tab:"Tab",Backspace:"退格",CapsLock:"大写",ArrowUp:"上箭头",ArrowDown:"下箭头",ArrowLeft:"左箭头",ArrowRight:"右箭头",Comma:",",Period:".",Slash:"/",Semicolon:";",Quote:"'",BracketLeft:"[",BracketRight:"]",Minus:"-",Equal:"=",Backquote:"`",Backslash:"\\"})[p]||p.replace(/^Key|^Digit/,"").replace(/^Numpad/,"小")},
+  kmove=()=>{const L=["KeyW","KeyA","KeyS","KeyD"].map(kn);return L.join(L.every(v=>v.length===1)?"":" ")};
+let sheet=-1,keyW=-1;const SHW=248,SHH=206,shX=()=>Math.round((W-SHW)/2),shY=()=>Math.round((H-SHH)/2);
+const paperAt=()=>dojo&&state==="play"&&Math.abs(mouse.x-54)<15&&Math.abs(mouse.y-92)<14;
+function openSheet(){letGo();for(const k in key)key[k]=false;mouse.l=false;sheet=0;keyW=-1;state="pause";S.petal(1)}
+function shutSheet(){sheet=-1;keyW=-1;applyT();audio();state="play"}
+const saveT=()=>{try{localStorage.setItem("howlTrain",JSON.stringify(TRV))}catch(e){}},saveK=()=>{try{localStorage.setItem("howlKeys",JSON.stringify(KB))}catch(e){}};
+/* 纸上能点的地方：[x, y, 宽, 高, 点了干什么]，画的时候顺手记下来 */
+let hot=[];
+function sheetHit(){const b=hot.find(b=>mouse.x>=b[0]&&mouse.x<b[0]+b[2]&&mouse.y>=b[1]&&mouse.y<b[1]+b[3]);keyW=-1;if(b){b[4]();S.petal(1);return}const x=shX(),y=shY();if(mouse.x<x||mouse.x>x+SHW||mouse.y<y||mouse.y>y+SHH)shutSheet()}
+function setKey(p){const c=KA[keyW][1],o=KB[c];for(const[,d]of KA)if(d!==c&&KB[d]===p)KB[d]=o;KB[c]=p;keyW=-1;saveK()}
+function drawPaper(){const h=paperAt()&&!touch,x=54,y=92-(h?1:0);g.save();g.translate(x,y);g.rotate(-.14);g.fillStyle="#5a304033";g.fillRect(-9,-10+(h?3:2),21,24);g.fillStyle="#b08a6a";g.fillRect(-11,-13,22,26);g.fillStyle=h?"#ffffff":"#fffaec";g.fillRect(-10,-12,20,24);g.fillStyle="#b9a48c";for(let i=0;i<5;i++)g.fillRect(-7,-6+i*4,i%2?9:13,1);g.fillStyle="#e0233f";g.beginPath();g.arc(0,-11,2.4,0,7);g.fill();g.fillStyle="#ffc0c8";g.fillRect(-1,-12,1,1);g.restore()}
+function drawSheet(){
+  hot=[];const x=shX(),y=shY(),q="#4a2c34",q2="#a08878",over=(a,b,w,h)=>!touch&&mouse.x>=a&&mouse.x<a+w&&mouse.y>=b&&mouse.y<b+h,L=(s,a,b,c)=>px(s,a,b,c,12,0),C=(s,a,b,c)=>px(s,a,b,c,12,.5);
+  g.fillStyle="#3a1c2855";g.fillRect(0,0,W,H);g.fillStyle="#3a1c2866";g.fillRect(x+4,y+5,SHW,SHH);g.fillStyle="#b08a6a";g.fillRect(x-1,y-1,SHW+2,SHH+2);g.fillStyle="#fffaec";g.fillRect(x,y,SHW,SHH);
+  const tab=(s,i,a)=>{const on=sheet===i;if(on){g.fillStyle="#e0233f";g.fillRect(a-2,y+21,s.length*12+4,2)}L(s,a,y+6,on?q:over(a-4,y+2,s.length*12+8,20)?"#e0233f":q2);hot.push([a-4,y,s.length*12+8,24,()=>{sheet=i}])};tab("练习",0,x+14);if(!touch)tab("键位",1,x+54);
+  {const a=x+SHW-22,h=over(a,y,22,22);g.fillStyle=h?"#e0233f":q;for(let i=0;i<8;i++){g.fillRect(a+6+i,y+8+i,2,1);g.fillRect(a+13-i,y+8+i,2,1)}hot.push([a-4,y,26,24,shutSheet])}
+  g.fillStyle="#e4d6c0";g.fillRect(x+10,y+24,SHW-20,1);
+  if(sheet===0){TRO.forEach((o,i)=>{const b=y+28+i*15,v=(TRV[o[0]]|0)%(o.length-1),n=o.length-1,go=d=>()=>{TRV[o[0]]=(v+d+n)%n;saveT()},mx=x+166;if(over(x+6,b,SHW-12,15)){g.fillStyle="#f6e8cf";g.fillRect(x+6,b,SHW-12,15)}L(o[0],x+14,b,q);C(o[1+v][0],mx,b,v?"#e0233f":q);
+      for(const d of[-1,1]){const tx=mx+d*46;g.fillStyle=over(tx-12,b,24,15)?"#e0233f":q2;for(let k=0;k<5;k++)g.fillRect(d>0?tx-2+k:tx+2-k,b+3+k,1,9-k*2);hot.push([tx-14,b,28,15,go(d)])}hot.push([x+6,b,SHW-12,15,go(1)])});
+    const b=y+SHH-22,bt=(s,a,f)=>{const w=s.length*12+12,h=over(a,b,w,17);g.fillStyle=h?"#e0233f":q;g.fillRect(a,b,w,17);g.fillStyle=h?"#ffe3e6":"#fffaec";g.fillRect(a+1,b+1,w-2,15);C(s,a+w/2,b,h?"#e0233f":q);hot.push([a,b-2,w,22,f])};
+    bt("恢复原样",x+14,()=>{for(const k in TRV)delete TRV[k];saveT()});bt("全拉满",x+SHW-62,()=>{for(const o of TRO)if(!["花会打人","伴奏"].includes(o[0]))TRV[o[0]]=o.length-2;saveT()})}
+  else{KA.forEach(([n,c],i)=>{const a=x+10+(i%2)*118,b=y+30+(i>>1)*20,w=keyW===i;if(w||over(a,b,112,18)){g.fillStyle=w?"#ffd9de":"#f6e8cf";g.fillRect(a,b,112,18)}L(n,a+5,b+1,q);C(w?"按一个键":kn(c),a+76,b+1,w?"#e0233f":KB[c]!==c?"#e0233f":q);hot.push([a,b,112,18,()=>{keyW=i}])});
+    const b=y+SHH-22,h=over(x+14,b,60,17);g.fillStyle=h?"#e0233f":q;g.fillRect(x+14,b,60,17);g.fillStyle=h?"#ffe3e6":"#fffaec";g.fillRect(x+15,b+1,58,15);C("恢复原样",x+44,b,h?"#e0233f":q);hot.push([x+14,b-2,60,22,()=>{keyReset();saveK()}])}}
+function toTitle(){sheet=-1;duel=dojo=0;Ptl=[];setSong(BASE);reset();E=[];Box=[];state="title";drips=null}
 const uiOn=()=>deadT<12||time-moved<3;
 const pondAt=()=>qAt(mouse.x,mouse.y)>0,flyAt=()=>Fly.some(b=>Math.hypot(b.x-mouse.x,b.y-mouse.y)<9);
 function again(){if(deadT<=1.2)return;if(state==="won")toTitle();else if(duel)startDuel();else start()}
@@ -1525,7 +1592,7 @@ function pause(){if(state==="play"){state="pause";mouse.l=false;for(const k in k
 const pad=mk(1,1),pq=pad.getContext("2d");let pz=2;pad.style.cssText="left:0;top:0;pointer-events:none;z-index:2";stg.appendChild(pad);
 const TV={on:0,x:0,y:0,till:0,spin:0},TC={L:null,R:null,G:null,tap:null,last:0},Pul={},Tr=[],RS=46,BR=46;
 const pulse=(k,ms)=>{key[k]=true;Pul[k]=performance.now()+ms};
-const cornB=()=>state==="play"?dojo?"回去":"停":state==="pause"||state==="dead"&&duel&&deadT>.5?"回去":"";
+const cornB=()=>sheet>=0?"":state==="play"?dojo?"回去":"停":state==="pause"||state==="dead"&&duel&&deadT>.5?"回去":"";
 /* 竖着拿（或者锁了竖屏）就把整个画面转 90 度，照样占满；手指位置跟着转回来 */
 let VW=innerWidth,VH=innerHeight,rot=0,cL=0,cT=0,cS=1;const XY=e=>rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
 const btn=()=>({x:VW-Math.max(BR+16,VW*.1+22),y:VH-BR-28}),onBtn=(x,y)=>{const b=btn();return Math.hypot(x-b.x,y-b.y)<BR*1.6||x>b.x&&y>b.y-BR};
@@ -1554,7 +1621,7 @@ addEventListener("touchstart",e=>{e.preventDefault();if(!touch){touch=1;fit()}co
   for(const t of e.changedTouches){const{x,y}=XY(t),o={id:t.identifier,x,y,ox:x,oy:y,t:n,st:state,mv:0};
     if(inCorn(x,y)){TC.tap={...o,b:cornB()};continue}
     if(state!=="play"){if(state!=="dead"&&state!=="won"||deadT>1.2)TC.tap=o;continue}
-    at(t);if(chairAt()){setChair();continue}if(dojo&&buzzAt()){setBuzz();continue}
+    at(t);if(chairAt()){setChair();continue}if(dojo&&buzzAt()){setBuzz();continue}if(paperAt()){openSheet();continue}
     if(x<VW/2){if(!TC.L)TC.L=o}
     else if(!TC.R&&onBtn(x,y)){TC.R=o;delete Pul.Space;key.Space=true}
     else if(!TC.G){if(n-TC.last<320&&meter>=100&&U.has.叫){howl();TC.last=0}TC.G=o;o.p=[{x,y,t:n}]}}},{passive:false});
@@ -1600,18 +1667,18 @@ addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeo
 const at=e=>{const p=XY(e);mouse.x=(p.x-cL)/cS;mouse.y=(p.y-cT)/cS};
 addEventListener("mousemove",e=>{if(touch&&(e.movementX||e.movementY)&&!TC.L&&!TC.R&&!TC.G){touch=0;fit()}at(e);moved=time});
 addEventListener("mousedown",e=>{at(e);press(e)});
-function press(e){if(chairAt()&&(state==="title"||state==="pause"||state==="dead"&&!duel&&deadT>1.2)){setChair();return}if(buzzAt()&&(state==="title"||state==="pause"||dojo||state==="dead"&&!duel&&deadT>1.2)){setBuzz();return}if(duel&&(state==="dead"||state==="won")){again();return}if(state==="title"||state==="dead"){const i=modeAt(),j=goreAt();if(i>=0){setMode(i);return}if(j>=0){setGore(j);return}if(state==="title"&&(pondAt()||flyAt())){startDuel();return}if(state==="title"&&rugAt()){startDojo();return}if(state==="title"||deadT>1.2)start();return}if(state==="pause"){pause();return}if(state!=="play")return;if(e.button===0)mouse.l=true;if(e.button===2)howl()}
+function press(e){if(sheet>=0){sheetHit();return}if(paperAt()&&e.button===0){openSheet();return}if(chairAt()&&(state==="title"||state==="pause"||state==="dead"&&!duel&&deadT>1.2)){setChair();return}if(buzzAt()&&(state==="title"||state==="pause"||dojo||state==="dead"&&!duel&&deadT>1.2)){setBuzz();return}if(duel&&(state==="dead"||state==="won")){again();return}if(state==="title"||state==="dead"){const i=modeAt(),j=goreAt();if(i>=0){setMode(i);return}if(j>=0){setGore(j);return}if(state==="title"&&(pondAt()||flyAt())){startDuel();return}if(state==="title"&&rugAt()){startDojo();return}if(state==="title"||deadT>1.2)start();return}if(state==="pause"){pause();return}if(state!=="play")return;if(e.button===0)mouse.l=true;if(e.button===2)howl()}
 addEventListener("mouseup",e=>{if(e.button===0)mouse.l=false});
 addEventListener("contextmenu",e=>e.preventDefault());
-addEventListener("keydown",e=>{if(e.code==="Space")e.preventDefault();if(e.repeat)return;key[e.code]=true;
+addEventListener("keydown",e=>{if(e.code==="Space"||sheet>=0)e.preventDefault();if(e.repeat)return;if(sheet>=0){if(e.code==="Escape"){if(keyW>=0)keyW=-1;else shutSheet()}else if(keyW>=0)setKey(e.code);return}const kc=kmap(e.code);if(/^(Tab|Alt|Quote|Slash|Arrow)/.test(e.code)&&kc!==e.code)e.preventDefault();if(kc)key[kc]=true;
   if(e.code==="Space"){e.preventDefault();if(state==="title")start();else if(state==="dead"||state==="won")again();else if(state==="pause")pause()}
   if((state==="title"||state==="dead"&&!duel)&&/^Arrow/.test(e.code)){e.preventDefault();if(/Up|Down/.test(e.code))setGore((gore+(e.code==="ArrowUp"?2:1))%3);else setMode(1-mode)}
-  if(e.code==="KeyE")howl();
-  if(e.code==="KeyV")setBuzz();
+  if(kc==="KeyE")howl();
+  if(kc==="KeyV")setBuzz();
   if(e.code==="Escape"){if(dojo||state==="dead"&&duel&&deadT>.5||state==="won"&&deadT>1.2||state==="pause"&&duel)toTitle();else pause()}
-  if(e.code==="KeyM"){A.muted=!A.muted;if(A.ctx){A.master.gain.value=A.muted?0:.5;A.fx.gain.value=A.muted?0:FXV}}
+  if(kc==="KeyM"){A.muted=!A.muted;if(A.ctx){A.master.gain.value=A.muted?0:.5;A.fx.gain.value=A.muted?0:FXV}}
   if(state==="play"&&offers.length&&/^(Digit|Numpad)[123]$/.test(e.code))take(+e.code.slice(-1)-1)});
-addEventListener("keyup",e=>key[e.code]=false);
+addEventListener("keyup",e=>{const kc=kmap(e.code);if(kc)key[kc]=false});
 addEventListener("blur",()=>{if(state==="play")pause()});
 useGore(gore);warmC();Warm.reverse();
 let last=performance.now(),zcs="";
