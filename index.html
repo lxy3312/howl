@@ -556,7 +556,7 @@ function drawRay(dt){
   else{const n=k===0?3:k===1?2:1;for(let j=n-1;j>=0;j--){g.strokeStyle=j?k===0?["","#ffd3e6","#cfe6ff"][j]:"#e0233f":dojo?"#ff7fb0":"#fffef2";g.globalAlpha=fade*(j?.6:.95);g.lineWidth=k===0?1.8:1.3;g.beginPath();for(let i=0;i<=L;i+=2){const u=i/L,y=at3(u,j*3)*amp*Math.min(1,.2+u*3)*(1-u*.25)+(k===0?Math.sin(u*5+tm*4.6+j*.9)*4*u:j*2.2);i?g.lineTo(i,y):g.moveTo(i,y)}g.stroke()}}
   g.restore();g.globalAlpha=1}
 function fire(o){
-  const a=aimA,mad=fz>0,now=clk(),pw=clamp((now-P.ls)/(mad?Math.min(.075,U.rate*.5):U.rate),.6,2.4),n=Math.min(46,Math.round(U.pel*pw));P.ls=now;P.tap=0;o.used=1;P.kick=1;const dk=trk()===4?"g":o.dr||"K",sp2={K:.26,S:.78,g:.42}[dk],bw={K:2,S:1,g:1.4}[dk];if(o.v)pluck(o,a);
+  const a=aimA,mad=fz>0,now=clk(),pw=clamp((now-P.ls)/(mad?Math.min(.075,U.rate*.5):U.rate),.6,2.4),n=Math.min(46,Math.round(U.pel*pw));P.ls=now;P.tap=0;o.used=1;if(Pul.Space){key.Space=false;delete Pul.Space}P.kick=1;const dk=trk()===4?"g":o.dr||"K",sp2={K:.26,S:.78,g:.42}[dk],bw={K:2,S:1,g:1.4}[dk];if(o.v)pluck(o,a);
   vib(trk()===2?rnd(55,110)|0:o.v&&o.v[1]>=6?Math.min(240,o.v[1]*o.T*600)|0:{K:65,S:95,g:45}[dk],o.v?1:0);P.vx-=Math.cos(a)*15;P.vy-=Math.sin(a)*15;const rv=P.rv>time;P.rv=0;punch(a+Math.PI,1.1+pw*.8);jolt(1.2+pw*.5);if(rv){link(P.x+Math.cos(a)*14,P.y+Math.sin(a)*14);punch(a+Math.PI,4)}
   for(const bk of U.back?[0,Math.PI]:[0])for(let i=0;i<(rv?Math.min(60,n*2.4|0):n);i++){const q=a+bk+(rv?rnd(-.7,.7):(i/Math.max(1,n-1)-.5)*(mad?Math.max(.6,sp2):sp2))+rnd(-.05,.05),s=(dk==="K"?rnd(430,470):dk==="S"?rnd(340,450):rnd(300,480))+(rv?120:0);B.push({w:bw,x:P.x+Math.cos(a)*10,y:P.y+Math.sin(a)*10,vx:Math.cos(q)*s,vy:Math.sin(q)*s,t:U.range*rnd(.8,1.1)*(rv?1.35:1),p:U.pierce+(mad?4:0)+(rv?4:0),d:rv?duel?1.4:2:1,hit:[]})}S.shot(o.t,o.dr,pw,o.v)}
 function howl(){if(meter<100||state!=="play")return;meter=0;shakeV=9;stop=0;vib([420,40,260,40,160],3);P.inv=Math.max(P.inv,.8);slow=.4;slowCd=2;S.howl();S.boom();Ring.push({x:P.x,y:P.y,r:6,to:420,t:0,d:.55,kill:1,hit:new Set})}
@@ -976,7 +976,7 @@ function render(){
   g.setTransform(1,0,0,1,0,0);g.drawImage(meadow,0,0);
   if(buzz){const t=performance.now()/1000;g.translate(Math.round(Kx+Math.sin(t*61)*shakeV*.55),Math.round(Ky+Math.cos(t*49)*shakeV*.55))}
   g.drawImage(meadow,0,0);
-  if(state==="play"&&wave===1&&!offers.length&&!duel&&!dojo&&touch){const q="#5f9a4c";["拖着 走","甩一下 撞","点一下 弹反"].forEach((v,i)=>px(v,W/2-92,H/2-52+i*18,q));["按住 打","上滑 踢","下滑 勾过来","横划 抡","画圈 转着抡","来回划 飞拨片","攒满双击 叫"].forEach((v,i)=>px(v,W/2+70,H/2-26+i*16,q))}
+  if(state==="play"&&wave===1&&!offers.length&&!duel&&!dojo&&touch){const q="#5f9a4c";["拖着 走","甩一下 撞","点一下 弹反"].forEach((v,i)=>px(v,W/2-92,H/2-52+i*18,q));["圆钮 打","旁边上滑 踢","下滑 勾过来","横划 抡","画圈 转着抡","来回划 飞拨片","攒满双击 叫"].forEach((v,i)=>px(v,W/2+70,H/2-26+i*16,q))}
   else if(state==="play"&&wave===1&&!offers.length&&!duel&&!dojo){const q="#5f9a4c";px("WASD 走",W/2,H/2+26,q);px("空格 打",W/2-96,H/2-20,q);px("Shift 撞",W/2+96,H/2-20,q);px("E 叫",W/2,28,q);px("F 抡 按住转",W/2-96,H/2+46,q);px("Q 弹反",W/2+96,H/2+46,q);px("R 飞拨片",W/2-96,H/2-52,q);px("C 勾过来",W/2+96,H/2-52,q);px("X 踢",W/2,H/2-44,q)}
   if(state==="title")titleArt();drawBlood();if(gore>1&&state==="play"&&!dojo)rip();if(state!=="title")paintP();if(duel)drawDuel();else if(!dojo)drawPond();if(Ptl.length)drawPt(false);
   if(state==="title"){sunny();if((performance.now()/600|0)%2)ink("点击",W/2,168,"#fff");drawModes();drawBuzz();if(rugAt()&&R()<.3)petals(78+rnd(-32,32),150+rnd(-18,18),-1.57,1,60,1.2);if(Ptl.length){movePt(.016);drawPt(false);drawPt(true)}cursor();return}
@@ -1038,14 +1038,16 @@ const uiOn=()=>deadT<12||time-moved<3;
 const pondAt=()=>qAt(mouse.x,mouse.y)>0,flyAt=()=>Fly.some(b=>Math.hypot(b.x-mouse.x,b.y-mouse.y)<9);
 function again(){if(deadT<=1.2)return;if(state==="won")toTitle();else if(duel)startDuel();else start()}
 function pause(){if(state==="play"){state="pause";mouse.l=false;for(const k in key)key[k]=false}else if(state==="pause"){audio();state="play"}}
-/* ---------- 手机：左边摇杆，右边只有开火，招式靠划 ----------
-   左手管躲：拖＝走，甩一下＝撞，点一下＝弹反。右手管打：按住＝开火，上踢、下勾、横抡、画圈＝旋、来回＝拨片，攒满双击＝叫 */
+/* ---------- 手机：左边摇杆，右边一个平 A，招式在旁边空处划 ----------
+   左手管躲：拖＝走，甩一下＝撞，点一下＝弹反。右下圆钮只管平 A：点一下打一下，按住连着打，怎么蹭都不出招。
+   圆钮以外的右半边划招：上踢、下勾、横抡、画圈＝旋、来回＝拨片，攒满双击＝叫。按着圆钮也能用另一根手指划 */
 const pad=mk(1,1),pq=pad.getContext("2d");let pz=2;pad.style.cssText="left:0;top:0;pointer-events:none;z-index:2";stg.appendChild(pad);
-const TV={on:0,x:0,y:0,till:0,spin:0},TC={L:null,R:null,tap:null,last:0},Pul={},Tr=[],RS=46;
+const TV={on:0,x:0,y:0,till:0,spin:0},TC={L:null,R:null,G:null,tap:null,last:0},Pul={},Tr=[],RS=46,BR=46;
 const pulse=(k,ms)=>{key[k]=true;Pul[k]=performance.now()+ms};
 const cornB=()=>state==="play"?dojo?"回去":"停":state==="pause"||state==="dead"&&duel&&deadT>.5?"回去":"";
 /* 竖着拿（或者锁了竖屏）就把整个画面转 90 度，照样占满；手指位置跟着转回来 */
 let VW=innerWidth,VH=innerHeight,rot=0,cL=0,cT=0,cS=1;const XY=e=>rot?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+const btn=()=>({x:VW-Math.max(BR+16,VW*.1+22),y:VH-BR-28}),onBtn=(x,y)=>{const b=btn();return Math.hypot(x-b.x,y-b.y)<BR*1.6||x>b.x&&y>b.y-BR};
 const inCorn=(x,y)=>cornB()&&Math.abs(x-VW/2)<48&&y<46;
 /* 认一笔：起点到终点、总长、转了多少、围了多大 */
 function strokeOf(p){
@@ -1058,10 +1060,10 @@ function strokeOf(p){
 function gesture(p){const k=strokeOf(p);if(!k||state!=="play")return;
   if(k==="圈"){if(E.some(e=>e.act&&e.act.k==="拉"))pulse("KeyF",70);else TV.spin=performance.now()+420}
   else if(k==="横")pulse("KeyF",70);else pulse({上:"KeyX",下:"KeyC",来回:"KeyR"}[k],240);Tr.push({p:p.slice(),t:performance.now()});if(Tr.length>3)Tr.shift();return k}
-function letGo(){TC.L=TC.R=null;TV.on=TV.till=TV.spin=0;key.Space=false;for(const k in Pul){key[k]=false;delete Pul[k]}}
+function letGo(){TC.L=TC.R=TC.G=null;TV.on=TV.till=TV.spin=0;key.Space=false;for(const k in Pul){key[k]=false;delete Pul[k]}}
 function pads(){if(!touch)return;const n=performance.now();for(const k in Pul)if(n>Pul[k]){key[k]=false;delete Pul[k]}
-  if(state!=="play"){if(TC.L||TC.R)letGo();return}
-  if(!TC.L&&n>TV.till)TV.on=0;const r=TC.R;
+  if(state!=="play"){if(TC.L||TC.R||TC.G)letGo();return}
+  if(!TC.L&&n>TV.till)TV.on=0;const r=TC.G;
   if(r){const c=r.p[r.p.length-1];let i=r.p.length-1;let mvd=0;while(i>0&&n-r.p[i].t<80){mvd+=Math.hypot(r.p[i].x-r.p[i-1].x,r.p[i].y-r.p[i-1].y);i--}if(n-r.p[0].t>80&&mvd<9){if(r.p.length>2)gesture(r.p);r.p=[{x:c.x,y:c.y,t:n}]}while(r.p.length>2&&n-r.p[0].t>900)r.p.shift()}}
 /* 全屏：每次点开始、点继续都再要一次，没给就下次再要 */
 let fsN=0,fsT=-9999;const isFS=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -1073,19 +1075,22 @@ addEventListener("touchstart",e=>{e.preventDefault();if(!touch){touch=1;fit()}co
     if(state!=="play"){if(state!=="dead"&&state!=="won"||deadT>1.2)TC.tap=o;continue}
     if(dojo){at(t);if(buzzAt()){setBuzz();continue}}
     if(x<VW/2){if(!TC.L)TC.L=o}
-    else if(!TC.R){if(n-TC.last<300&&meter>=100)howl();TC.R=o;o.p=[{x,y,t:n}];delete Pul.Space;key.Space=true}}},{passive:false});
+    else if(!TC.R&&onBtn(x,y)){TC.R=o;delete Pul.Space;key.Space=true}
+    else if(!TC.G){if(n-TC.last<320&&meter>=100){howl();TC.last=0}TC.G=o;o.p=[{x,y,t:n}]}}},{passive:false});
 addEventListener("touchmove",e=>{e.preventDefault();const n=performance.now();
-  for(const t of e.changedTouches){const{x,y}=XY(t),l=TC.L,r=TC.R;
+  for(const t of e.changedTouches){const{x,y}=XY(t),l=TC.L,r=TC.G,b=TC.R;
     if(l&&l.id===t.identifier){l.x=x;l.y=y;let dx=x-l.ox,dy=y-l.oy;const d=Math.hypot(dx,dy);l.mv=Math.max(l.mv,d);if(d>RS){l.ox+=dx*(1-RS/d);l.oy+=dy*(1-RS/d)}if(d>9){TV.on=1;TV.x=dx/d;TV.y=dy/d}else if(n>TV.till)TV.on=0}
+    else if(b&&b.id===t.identifier)b.mv=Math.max(b.mv,Math.hypot(x-b.ox,y-b.oy));
     else if(r&&r.id===t.identifier){const p=r.p[r.p.length-1];r.mv=Math.max(r.mv,Math.hypot(x-r.ox,y-r.oy));r.x=x;r.y=y;if(Math.hypot(x-p.x,y-p.y)>2)r.p.push({x,y,t:n})}
     else if(TC.tap&&TC.tap.id===t.identifier)TC.tap.mv=Math.max(TC.tap.mv,Math.hypot(x-TC.tap.ox,y-TC.tap.oy))}},{passive:false});
 function lift(e){e.preventDefault();const n=performance.now();if(A.ctx&&A.ctx.state!=="running"&&!document.hidden)A.ctx.resume();
-  for(const t of e.changedTouches){const l=TC.L,r=TC.R,c=TC.tap,pick=o=>{if(n-o.t<220&&o.mv<12&&offers.length){at(t);const i=offers.findIndex(v=>v.t>.5&&Math.abs(v.x-mouse.x)<34&&Math.abs(v.y+8-mouse.y)<32);if(i>=0){take(i);return true}}};
+  for(const t of e.changedTouches){const l=TC.L,r=TC.R,q=TC.G,c=TC.tap,pick=o=>{if(n-o.t<220&&o.mv<12&&offers.length){at(t);const i=offers.findIndex(v=>v.t>.5&&Math.abs(v.x-mouse.x)<34&&Math.abs(v.y+8-mouse.y)<32);if(i>=0){take(i);return true}}};
     if(l&&l.id===t.identifier){TC.L=null;TV.on=0;if(pick(l))continue;if(n-l.t<210&&e.type==="touchend"){if(l.mv>15){TV.on=1;TV.till=n+90;pulse("ShiftLeft",90)}else pulse("KeyQ",90)}}
-    else if(r&&r.id===t.identifier){TC.R=null;key.Space=false;if(pick(r))continue;if(r.p.length>2)gesture(r.p);if(n-r.t<220&&r.mv<14){TC.last=n;if(P.tap){key.Space=true;Pul.Space=n+110}}}
+    else if(r&&r.id===t.identifier){TC.R=null;key.Space=false;if(pick(r))continue;if(n-r.t<260&&P.tap){key.Space=true;Pul.Space=n+170}}
+    else if(q&&q.id===t.identifier){TC.G=null;if(pick(q))continue;if(q.p.length>2)gesture(q.p);if(n-q.t<240&&q.mv<14&&e.type==="touchend")TC.last=n}
     else if(c&&c.id===t.identifier){TC.tap=null;if(e.type!=="touchend"||c.mv>26)continue;
       if(c.b){if(c.b!==cornB())continue;if(c.b==="停"){pause();letGo()}else{letGo();toTitle()}continue}
-      if(c.st!==state)continue;at(t);const b=state;press({button:0});mouse.l=false;if(b!=="play")full()}if(state==="play"&&fsN<6&&!TC.L&&!TC.R)full()}}
+      if(c.st!==state)continue;at(t);const b=state;press({button:0});mouse.l=false;if(b!=="play")full()}if(state==="play"&&fsN<6&&!TC.L&&!TC.R&&!TC.G)full()}}
 addEventListener("touchend",lift,{passive:false});addEventListener("touchcancel",lift,{passive:false});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(state==="play"){pause();letGo()}if(touch&&A.ctx)A.ctx.suspend()}else if(touch&&A.ctx)A.ctx.resume()});
 function drawPad(){
@@ -1097,13 +1102,13 @@ function drawPad(){
   const ring=(x,y,r,a,c,lw=2)=>{g.globalAlpha=a;g.strokeStyle="#3a1c28";g.lineWidth=lw+2;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.globalAlpha=1};
   const cb=cornB();if(cb){g.globalAlpha=.75;ink(cb,w/2,5,"#fff");g.globalAlpha=1}
   if(state==="play"){
-    const R0=RS/pz,l=TC.L,r=TC.R,m=.1,bx=l?l.ox/pz:Math.max(R0+10,w*m+14),by=l?l.oy/pz:h-R0-16;
+    const R0=RS/pz,l=TC.L,r=TC.R,sw=TC.G,m=.1,bx=l?l.ox/pz:Math.max(R0+10,w*m+14),by=l?l.oy/pz:h-R0-16;
     ring(bx,by,R0,l?.6:.35,"#fffaf0");const kx=l?clamp((l.x-l.ox)/pz,-R0,R0):0,ky=l?clamp((l.y-l.oy)/pz,-R0,R0):0;g.globalAlpha=l?.85:.45;dot(bx+kx,by+ky,R0*.42+1,"#3a1c28");dot(bx+kx,by+ky,R0*.42,"#fffaf0");g.globalAlpha=1;
-    const fr=40/pz,fx=w-Math.max(fr+10,w*m+14),fy=h-fr-20,fu=meter>=100;g.globalAlpha=r?.8:.5;dot(fx,fy,fr,"#3a1c28");dot(fx,fy,fr-1.5,fu&&(n/180|0)%2?"#ffe07a":r?"#ff5f7f":"#e0233f");g.globalAlpha=1;
-    if(meter>0&&!fu){g.globalAlpha=.8;g.strokeStyle="#ffe07a";g.lineWidth=2;g.beginPath();g.arc(fx,fy,fr+3,-1.571,-1.571+6.283*meter/100);g.stroke();g.globalAlpha=1}
-    ink(fu?"叫":"打",fx,fy-12,"#fff",16);
+    const B0=btn(),fr=(r?BR-4:BR)/pz,fx=B0.x/pz,fy=B0.y/pz,fu=meter>=100;g.globalAlpha=r?.8:.5;dot(fx,fy,fr,"#3a1c28");dot(fx,fy,fr-1.5,r?"#ff5f7f":"#e0233f");g.globalAlpha=1;
+    if(meter>0&&(!fu||(n/180|0)%2)){g.globalAlpha=.8;g.strokeStyle="#ffe07a";g.lineWidth=2;g.beginPath();g.arc(fx,fy,fr+3,-1.571,-1.571+6.283*meter/100);g.stroke();g.globalAlpha=1}
+    ink("打",fx,fy-12,"#fff",16);
     const tr=(p,a)=>{if(p.length<2)return;g.lineCap="round";g.lineJoin="round";for(const[c,lw]of[["#3a1c28",5],["#fffaf0",2.4]]){g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(p[0].x/pz,p[0].y/pz);for(const v of p)g.lineTo(v.x/pz,v.y/pz);g.stroke()}g.globalAlpha=1};
-    if(r&&r.p.length>2)tr(r.p,.7);for(const o of Tr)tr(o.p,Math.max(0,.8*(1-(n-o.t)/260)))}
+    if(sw&&sw.p.length>2)tr(sw.p,.7);for(const o of Tr)tr(o.p,Math.max(0,.8*(1-(n-o.t)/260)))}
   while(Tr.length&&n-Tr[0].t>260)Tr.shift();g=G}
 function fit(){const q=devicePixelRatio||1,iw=innerWidth,ih=innerHeight;rot=touch&&ih>iw?1:0;VW=rot?ih:iw;VH=rot?iw:ih;
   stg.style.width=VW+"px";stg.style.height=VH+"px";stg.style.transform=rot?"translateX("+iw+"px) rotate(90deg)":"none";
@@ -1111,7 +1116,7 @@ function fit(){const q=devicePixelRatio||1,iw=innerWidth,ih=innerHeight;rot=touc
   pz=s;pad.width=Math.ceil(VW/pz);pad.height=Math.ceil(VH/pz);pad.style.width=pad.width*pz+"px";pad.style.height=pad.height*pz+"px";pad.style.display=touch?"block":"none"}
 addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,250));document.addEventListener("fullscreenchange",()=>setTimeout(fit,60));fit();
 const at=e=>{const p=XY(e);mouse.x=(p.x-cL)/cS;mouse.y=(p.y-cT)/cS};
-addEventListener("mousemove",e=>{if(touch&&(e.movementX||e.movementY)&&!TC.L&&!TC.R){touch=0;fit()}at(e);moved=time});
+addEventListener("mousemove",e=>{if(touch&&(e.movementX||e.movementY)&&!TC.L&&!TC.R&&!TC.G){touch=0;fit()}at(e);moved=time});
 addEventListener("mousedown",e=>{at(e);press(e)});
 function press(e){if(buzzAt()&&(state==="title"||state==="pause"||dojo||state==="dead"&&!duel&&deadT>1.2)){setBuzz();return}if(duel&&(state==="dead"||state==="won")){again();return}if(state==="title"||state==="dead"){const i=modeAt(),j=goreAt();if(i>=0){setMode(i);return}if(j>=0){setGore(j);return}if(state==="title"&&(pondAt()||flyAt())){startDuel();return}if(state==="title"&&rugAt()){startDojo();return}if(state==="title"||deadT>1.2)start();return}if(state==="pause"){pause();return}if(state!=="play")return;if(e.button===0)mouse.l=true;if(e.button===2)howl()}
 addEventListener("mouseup",e=>{if(e.button===0)mouse.l=false});
