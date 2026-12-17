@@ -202,6 +202,15 @@ const S={
     else{hit(dr==="S"?"S":"K",t,v,1,dr==="S"?.22:.05);if(dr==="g")hit("g",t,v*.5,1.1);if(nt&&k===1)for(const m of[1,1.498])tone(t,hz(nt[2]+12)*m,.1+nt[1]*.07,.075,"sawtooth",A.fuzz);else for(const m of[1,1.498])tone(t,q*m,.16,k===1?.035:.14,"sawtooth",A.fuzz);A.hot=Math.min(1,A.hot+.16*pw)}},
   /* 打花：一下一个音，还是那句旋律 */
   petal(p){if(!A.ctx)return;const t=A.ctx.currentTime;if(t-(S.lp||0)<.05)return;S.lp=t;const b=bar4(BT.n)*16,N=T0.filter(v=>v[0]>=b&&v[0]<b+14),m=b===48?PAD[3][A.pn++%4]-24:N[A.pn++%N.length][2];tone(t,hz(36+m),.8,.11+.04*p,"triangle",A.master);tone(t,hz(48+m),.5,.05,"sine",A.rev);hiss(t,.09,.1+.05*p,"bandpass",2600,900,1.4);if(p>1)tone(t,95,.16,.4,"sine",A.master,45)},
+  /* 新来的几朵花：音都从这一小节的和弦和旋律里拿，怎么乱打都合得上，但各走各的音、各是各的音色 */
+  bloom(ci,p){if(ci<3)return S.petal(p);if(!A.ctx)return;const x=A.ctx,t=x.currentTime,L=S.lv||(S.lv=[]),K=S.kv||(S.kv=[]);if(t-(L[ci]||0)<[,,,.1,.2,.14,.16][ci])return;L[ci]=t;const i=K[ci]=(K[ci]===undefined?-1:K[ci])+1,c=PAD[bar4(BT.n)],v=.75+.2*p;
+    /* 一个正弦拧另一个正弦：敲出来像铃、像木头、像玻璃，看比例 */
+    const fm=(at,fr,len,vol,rt,idx,dk,dst)=>{const o=x.createOscillator(),m=x.createOscillator(),mg=x.createGain(),g=x.createGain();o.frequency.value=fr;m.frequency.value=fr*rt;mg.gain.setValueAtTime(fr*idx,at);mg.gain.exponentialRampToValueAtTime(fr*.004,at+dk);m.connect(mg);mg.connect(o.frequency);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*v,at+.004);g.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(g);g.connect(A.master);if(dst){const w=x.createGain();w.gain.value=dst;g.connect(w);w.connect(A.rev)}o.start(at);m.start(at);o.stop(at+len+.02);m.stop(at+len+.02)};
+    if(ci===3){/* 粉：拨弦，高处两个音一前一后 */const a=c[i%4],b=c[(i+2)%4];fm(t,hz(a+12),.75,.17,1,2.6,.09,.35);fm(t+.07,hz(b+12),.6,.1,1,2,.07,.4)}
+    else if(ci===4){/* 深蓝：低低的大钟，响很久 */const a=[c[0]-12,c[2]-12,c[1]-12,c[3]-24][i%4];fm(t,hz(a+12),2.6,.2,1.4,1.5,1.1,.6);fm(t,hz(a),1.6,.16,1,.4,.3)}
+    else if(ci===5){/* 橙：木头，快快的三连往下掉 */for(let j=0;j<3;j++)fm(t+j*.065,hz(c[(7-j-i%2)%4]),.26,.2-j*.03,4,1.1,.03,.12)}
+    else{/* 紫：玻璃，一把往上抹 */for(let j=0;j<4;j++)fm(t+j*.045,hz(c[(i%2?j:(j+2)%4)]+(i%2||j<2?24:36)),1.1,.06,2.76,.5,.2,1)}
+    hiss(t,.07,.07+.04*p,"bandpass",2600,900,1.4);if(p>1)tone(t,95,.16,.34,"sine",A.master,45)},
   link(){if(!A.ctx)return;const t=A.ctx.currentTime,c=PAD[bar4(trk()===2?BT.n>>1:BT.n)];c.forEach((n,i)=>tone(t+i*.035,hz(n+12),.5,.13,"triangle",A.master));hiss(t,.12,.4,"bandpass",900,4200,1.2)},
   boom(x){if(!A.ctx)return;const t=A.ctx.currentTime;if(t-(S.lb||0)<.06)return;S.lb=t;tone(t,130,.6,.7,"sine",A.master,24);fx("big",1.1,1,x);S.duck(.75,.12)},
   clang(x){if(!A.ctx||dojo)return;const t=A.ctx.currentTime;if(t-(S.lc||0)<.06)return;S.lc=t;const n=PAD[bar4(trk()===2?BT.n>>1:BT.n)][0]-12;fx("clang",1.05,Math.pow(2,(n-12+(n<9?12:0)+TK)/12),x);S.duck(.65,.07)},
@@ -993,15 +1002,15 @@ function drawDuel2(){
 function drawBar(){const e=E[0];if(!e||!e.dz)return;const x=W/2-110,w=220,y=H-14,k=clamp(e.hp/e.max,0,1);e.lag=e.lag===undefined||e.lag<k?k:e.lag+(k-e.lag)*.04;ink("？？？",x,y-17,"#fff",12,0);g.fillStyle="#3a1c28";g.fillRect(x-1,y-1,w+2,6);g.fillStyle="#ffd3dc";g.fillRect(x,y,w*e.lag,4);g.fillStyle=e.ph2?"#ff2d5a":"#d90a2b";g.fillRect(x,y,w*k,4);if(e.po>1||e.stun>0){const q=e.stun>0?1:e.po/100;g.fillStyle="#3a1c28";g.fillRect(W/2-w*q/2-1,y+6,w*q+2,4);g.fillStyle=e.stun>0&&(time*12|0)%2?"#fff":"#ffd84a";g.fillRect(W/2-w*q/2,y+7,w*q,2)}}
 
 /* ---------- 粉色花园：点野餐布进来，练手。打的是花，掉了再长 ---------- */
-let Ptl=[],Seed=[];const PCOL=["#ff86ad","#ffa9c6","#ffd0e0","#ffffff","#f58fcb","#ffc21f","#86a6ff"],PSP=[];
+let Ptl=[],Seed=[];const PCOL=["#ff86ad","#ffa9c6","#ffd0e0","#ffffff","#f58fcb","#ffc21f","#86a6ff","#2c4fd2","#ff7a35","#b48cf0"],PSP=[];
 function petalSpr(c,r,b){const k=c*16+r*2+b;if(PSP[k])return PSP[k];const t=mk(11,11),q=t.getContext("2d"),z=b?1.25:.9;q.translate(5.5,5.5);q.rotate(r*.785);q.fillStyle="#b84f7c66";q.beginPath();q.ellipse(.6,.6,3.4*z,2.3*z,0,0,7);q.fill();q.fillStyle=PCOL[c];q.beginPath();q.ellipse(0,0,3.4*z,2.3*z,0,0,7);q.fill();q.globalCompositeOperation="source-atop";q.rotate(-r*.785);const v=q.createLinearGradient(-2.5,-3,2.5,3);v.addColorStop(0,"#ffffffaa");v.addColorStop(.45,"#ffffff00");v.addColorStop(1,"#7a2f5a66");q.fillStyle=v;q.fillRect(-6,-6,12,12);return PSP[k]=t}
 function petals(x,y,a,n,pow,sp,c){for(let i=0;i<n&&Ptl.length<460;i++){const q=a+rnd(-1,1)*sp,v=pow*rnd(.2,1);Ptl.push({x,y,z:rnd(3,13),vx:Math.cos(q)*v,vy:Math.sin(q)*v*.85,vz:rnd(8,80),r:R()*8,vr:rnd(-16,16),c:c===undefined?R()*5|0:R()<.75?c:3,b:R()<.4?1:0,t:0,l:rnd(2.2,4.6),p:R()*6})}}
 function windPt(x,y,r){for(const p of Ptl){const d=Math.hypot(p.x-x,p.y-y);if(d<r){const a=Math.atan2(p.y-y,p.x-x),k=1-d/r;p.vx+=Math.cos(a)*190*k;p.vy+=Math.sin(a)*150*k;p.vz=40+90*k;p.vr=rnd(-14,14);p.t=Math.min(p.t,p.l-1.6)}}}
 function movePt(dt){const d=Math.exp(-2.7*dt);for(const p of Ptl){if(p.z>0||p.vz>0){p.p+=dt*4;p.vz=Math.max(p.vz-150*dt,-15-6*Math.sin(p.p));p.vx=p.vx*d+(Math.sin(p.p)*26-7)*dt;p.vy*=d;p.x+=(p.vx+Math.sin(p.p)*9)*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.r+=p.vr*dt;p.vr*=d;if(p.z<=0){p.z=0;p.vz=0;p.vx*=.3;p.vy*=.3}}else{p.t+=dt;p.vx*=d*d;p.vy*=d*d;p.x+=p.vx*dt;p.y+=p.vy*dt}}Ptl=Ptl.filter(p=>p.t<p.l)}
 function drawPt(up){for(const p of Ptl)if(p.z>0===up){g.globalAlpha=clamp((p.l-p.t)/1.2,0,1);g.drawImage(petalSpr(p.c,((p.r%8+8)%8)|0,p.b),Math.round(p.x-5.5),Math.round(p.y-p.z-5.5))}g.globalAlpha=1}
 /* 小白花还是原来那样。[几瓣, 长, 宽] */
-const FP=[3,5,6],FK=[,{o:"#d98aa8",c:["#f7a3c0","#ffe9f0","#ffffff"],tip:1,S:[[8,9.8,4.4]]}],FS=new Map;
-/* 大花是真算出来的：每片花瓣是一张弯的面，按法线和光的方向算明暗，前面挡后面，再缩成小图。0 雏菊 1 向日葵 2 绣球 */
+const FP=[3,5,6,4,7,8,9],FK=[,{o:"#d98aa8",c:["#f7a3c0","#ffe9f0","#ffffff"],tip:1,S:[[8,9.8,4.4]]}],FS=new Map;
+/* 大花是真算出来的：每片花瓣是一张弯的面，按法线和光的方向算明暗，前面挡后面，再缩成小图。0 雏菊 1 向日葵 2 绣球 3 粉的大波斯菊 4 深蓝的桔梗 5 橙百合 6 西番莲 */
 const F3=(()=>{
   const Q=3,ct=Math.cos(.72),st=Math.sin(.72),Lt=[-.46,.6,.655],rot=p=>[p[0],p[1]*ct+p[2]*st,p[2]*ct-p[1]*st],mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),SH=[86,52,128];
   /* parts：[nu,nv,面(u,v),颜色(u,v),球心或空,要不要斜过来] */
@@ -1026,7 +1035,21 @@ const F3=(()=>{
   /* 花心：一个鼓包，上面一粒一粒 */
   const dome=(R,H,n,cf,br,cb)=>{const P=[[R*9|0,R*16|0,(u,v)=>{const a=v*3.1416,k=u*R;return[Math.cos(a)*k,Math.sin(a)*k,H*Math.sqrt(Math.max(0,1-u*u*.98))]},()=>cb,1]];for(let i=0;i<n;i++){const k=Math.sqrt((i+.5)/n),a=i*2.39996;P.push(tilt(ball(Math.cos(a)*k*R,Math.sin(a)*k*R,H*Math.sqrt(1-k*k*.98),br*(.8+.3*k),cf(k,i))))}return P};
   let K=[];
-  const Z=34,build=ci=>{if(K[ci])return K[ci];const pt=[];let core;
+  /* 另外四种的瓣：pf 给出这一处有多宽，hf 给出多高，cf 给出颜色 */
+  const pet=(a,L,w,r0,pf,hf,cf,ed)=>{const ca=Math.cos(a),sa=Math.sin(a);return[L*6|0,w*9|0,(u,v)=>{const k=clamp(u,0,1),R=r0+(L-r0)*k*(ed?1-ed(v)*k*k:1),y=v*w*pf(k);return[ca*R-sa*y,sa*R+ca*y,hf(k,v)]},cf,1]},
+    wire=(a,r0,r1,h0,h1,w,c)=>{const ca=Math.cos(a),sa=Math.sin(a);return[80,7,(u,v)=>{const b=v*3.1416,R=r0+(r1-r0)*u,h=h0+(h1-h0)*Math.sin(u*1.5708);return[ca*R-sa*Math.cos(b)*w,sa*R+ca*Math.cos(b)*w,h+Math.sin(b)*w]},()=>c,1]};
+  const more=ci=>{const pt=[],add=(n,f,ph=0,r=0,rad=17)=>{const G=[];for(let i=0;i<n;i++)G.push([i/n*6.283+ph,hsh(i*7+r*3+1,ci*5+2)]);G.sort((p,q)=>Math.sin(q[0])-Math.sin(p[0]));for(const[a,j]of G)pt.push({a,r,im:bake(Z,[f(a,j)],.56),rad})};let core;
+    if(ci===3){add(8,(a,j)=>pet(a,28*(.95+j*.08),8.9,2.5,k=>.2+.8*Math.pow(Math.sin(1.5708*Math.min(1,k*1.18)),1.15)*(k>.8?1-Math.pow((k-.8)/.2,3)*.34:1),(k,v)=>3+4*k-3*k*k-v*v*3.2*k+v*1.6*k,(u,v)=>{const e=Math.abs(v);return mix(mix(mix([196,36,100],[255,120,174],clamp(u*2.1,0,1)),[255,190,216],clamp(u*1.5-.62+Math.cos(v*15)*.12,0,1)),[214,72,132],e>.8?.75*clamp((e-.8)/.16,0,1)*(1-u*.35):0)},v=>.045*(1-Math.cos(v*9.42))+.2*v*v),.2);
+      core=bake(Z,dome(4.6,3.6,44,(k,i)=>k>.7?[238,150,24]:[255,212,66],.8,[206,128,22]),.45)}
+    else if(ci===4){add(5,(a,j)=>pet(a,30,12,1.5,k=>k<.42?.5+.5*Math.sin(k/.42*1.5708):Math.max(0,1-Math.pow((k-.42)/.58,1.12)),(k,v)=>2+7*k-1.5*k*k*k-v*v*2.6*k*(1-k)*2-(1-Math.abs(v))*1.5*k,(u,v)=>{const q=Math.abs(v)<.06||Math.abs(Math.abs(v)-.42-u*.1)<.045;return mix(mix([150,178,255],[40,66,206],clamp(u*3.2,0,1)),q||Math.abs(v)>.86?[18,28,128]:[60,96,236],clamp(u*1.2,0,1)*(q?.8:.6))}),1.35);
+      core=bake(Z,[...dome(3,2.4,16,()=>[236,240,255],.75,[120,140,230]),...[0,1,2,3,4].flatMap(i=>{const a=i*1.2566-.94;return[wire(a,1.5,5.4,2.6,5,.62,[250,250,255]),tilt(ball(Math.cos(a)*5.8,Math.sin(a)*5.8,5,1.15,[255,226,120]))]})],.5)}
+    else if(ci===5){for(const[r,ph]of[[0,.2],[1,1.247]])add(3,(a,j)=>pet(a,31,r?7.6:6.2,1,k=>Math.pow(Math.sin(3.1416*Math.pow(k*.965+.03,.8)),.8),(k,v)=>1+15*Math.sin(k*2.5)*.8-12*k*k*k-v*v*3*Math.sin(k*3)+(Math.abs(v)<.1?-.7:0),(u,v)=>{const gx=Math.floor(u*13),gy=Math.floor((v+1)*3.2),h=hsh(gx+r*17+3,gy+7),dx=u*13-gx-.5,dy=(v+1)*3.2-gy-.5;if(u>.16&&u<.66&&h>.42&&dx*dx+dy*dy<.085)return[104,24,26];return Math.abs(v)<.07?[255,190,96]:mix([255,196,70],mix([255,122,36],[246,82,44],clamp(u*1.3-.3,0,1)),clamp(u*3.4,0,1))}),ph,r,18);
+      core=bake(Z,[0,1,2,3,4,5].flatMap(i=>{const a=i*1.0472-.3;return[wire(a,.5,10.5,4,15,.5,[226,232,150]),...[-1.1,0,1.1].map(q=>tilt(ball(Math.cos(a)*10.9-Math.sin(a)*q,Math.sin(a)*10.9+Math.cos(a)*q,15.2,1.05,[126,46,30])))]}).concat([wire(1.3,0,5,4,18,.75,[206,226,130]),tilt(ball(1.3,4.9,18.4,1.5,[150,60,90]))]),.5)}
+    else{for(const[r,ph]of[[0,.1],[1,.728]])add(5,(a,j)=>pet(a,r?27:29,6.4,2,k=>Math.pow(Math.sin(3.1416*Math.pow(k*.9+.08,.74)),.62),(k,v)=>2+4*k-5*k*k*k+v*v*1.4*k+r,(u,v)=>mix(r?[238,226,255]:[222,240,214],r?[206,178,250]:[246,250,240],clamp(u*1.1+Math.cos(v*9)*.06,0,1))),ph,r,18);
+      const F=[];for(let i=0;i<58;i++){const a=i/58*6.283,j=hsh(i,41),L=17.5+j*2.2,ca=Math.cos(a),sa=Math.sin(a);F.push([100,5,(u,v)=>{const R=3+(L-3)*u,w=.55*(1-u*.45)*v,wv=Math.sin(u*9+j*6)*.35*u;return[ca*R-sa*(w+wv),sa*R+ca*(w+wv),5.5+Math.sin(u*2.6)*2.4]},u=>u<.36?[86,26,120]:u<.52?[250,246,255]:u<.64?[150,92,226]:[104,84,226],1])}
+      core=bake(Z,[...F,...dome(3.4,3.2,14,()=>[214,232,130],.9,[150,176,70]).map(p=>{const f=p[2],o=p.slice();o[2]=(u,v)=>{const q=f(u,v);return[q[0],q[1],q[2]+6]};return o}),...[0,1,2,3,4].flatMap(i=>{const a=i*1.2566+.3;return[wire(a,1,6.4,10,11,.8,[206,224,120]),...[-1.2,0,1.2].map(q=>tilt(ball(Math.cos(a)*7-Math.sin(a)*q,Math.sin(a)*7+Math.cos(a)*q,11.2,1.15,[250,214,74])))]}),...[0,1,2].flatMap(i=>{const a=i*2.094+1;return[wire(a,0,4.4,12,14.5,.62,[110,40,130]),tilt(ball(Math.cos(a)*4.8,Math.sin(a)*4.8,14.6,1.25,[84,24,104]))]})],.5)}
+    return K[ci]={pt,core}};
+  const Z=34,build=ci=>{if(K[ci])return K[ci];if(ci>2)return more(ci);const pt=[];let core;
     if(ci<2){const S2=ci?[[17,27,4.5,3,9,1],[15,22.5,4.2,7,7,1]]:[[17,26,3.9,4,10,0],[13,21.5,3.6,8.5,8,0]];
       S2.forEach(([n,L,w,up,dn,tip],ri)=>{const G=[];for(let i=0;i<n;i++){const j=hsh(i*7+ri*3+1,ci*5+2),a=i/n*6.283+ri*.19+(j-.5)*.13;G.push([a,j])}G.sort((p,q)=>Math.sin(q[0])-Math.sin(p[0]));
         for(const[a,j]of G){const k=.93+j*.12,im=bake(Z,[ray(a,L*k,w*(.94+j*.12),up,dn,tip,ci?[232,120,8]:[206,200,226],ci?[255,206-ri*-6-j*22,42]:[255,253,250],3)],ci?.5:.6);pt.push({a,r:ri,im,rad:L*.62})}});
@@ -1039,7 +1062,7 @@ const F3=(()=>{
     return K[ci]={pt,core}};
   /* 叶子：对折一点、往下弯的面 */
   let LF={};const leaf3=(d,L,w)=>{const k=d+"|"+L;if(LF[k])return LF[k];return LF[k]=bake(26,[[L*5,w*16,(u,v)=>{const q=Math.pow(Math.sin(3.1416*Math.pow(clamp(u,0,1),.72)),.9)*w,a=Math.abs(v);return[d*(L*u-v*q*.18),L*(.62*u-.72*u*u)+v*q*.86+a*q*.12,v*-q*.45+a*q*.55+u*3]},(u,v)=>Math.abs(v)<.09?[190,232,160]:mix([62,142,78],[122,196,104],clamp(u*.8+.1+Math.cos((u*9-Math.abs(v)*3)*2.1)*.1,0,1)),0]],.42)};
-  const full=ci=>{const b=build(ci);if(b.full)return b.full;const t=mk(Z*2,Z*2),q=t.getContext("2d");if(ci>1)q.drawImage(b.core.t,0,0);for(const p of b.pt)q.drawImage(p.im.t,0,0);if(ci<2)q.drawImage(b.core.t,0,0);t.z=Z;return b.full=t};
+  const full=ci=>{const b=build(ci);if(b.full)return b.full;const t=mk(Z*2,Z*2),q=t.getContext("2d");if(ci===2)q.drawImage(b.core.t,0,0);for(const p of b.pt)q.drawImage(p.im.t,0,0);if(ci!==2)q.drawImage(b.core.t,0,0);t.z=Z;return b.full=t};
   return{build,leaf3,full}})();
 /* 小白花的一片花瓣 */
 function petalImg(ci,big,ri,i,fl){const K=ci+"|"+big+ri+"|"+i+fl;let t=FS.get(K);if(t)return t;const f=FK[ci],[n,L0,w0]=f.S[ri],j=hsh(i*7+ri*3+1,ci*5+2),L=L0*(.93+j*.12),w=w0*(.94+hsh(i+9,ri+ci)*.12),z=Math.ceil(L0*1.1+3),a=i/n*6.283+ri*.43+(j-.5)*.16;
@@ -1061,11 +1084,11 @@ function bloomAt(q,x,y,ci,k){q.save();q.translate(x,y);q.scale(k,k);FK[ci].S.for
 function flower2(x,y,big,ci){spawn(big?"王":"爬",x,y);const e=E[E.length-1],pt=[];if(!big)ci=1;if(big)for(const p of F3.build(ci).pt)pt.push({...p,g:1,w:0});else FK[1].S.forEach(([n,len],r)=>{for(let i=0;i<n;i++)pt.push({a:i/n*6.283+r*.43,r,i,rad:len*.65,g:1,w:0})});return Object.assign(e,{fw:big?2:1,r:big?20:8,hp:big?1e7:22,max:big?1e7:22,x0:x,y0:y,sx:0,sy:0,ux:0,uy:0,pt,gr:0,ci,in:1,lost:9,sk:"花",nt:rnd(2,4),mode:0,L:[],n:0})}
 /* 挨一下：朝那边弹开，掉几瓣，弹一个音 */
 function flHit(e,dmg,a,pow){
-  if(e.hp<=0)return;e.fl=.05;const big=e.fw>1,n=clamp(1+dmg*.8,1,big?16:7)|0,c=big?FP[e.ci]:3;combo++;comboT=3;meter=Math.min(100,meter+.5);
+  if(e.hp<=0)return;e.fl=.05;const big=e.fw>1,n=Math.min(Math.ceil(e.pt.length*.4),clamp(1+dmg*.8,1,big?16:7)|0),c=big?FP[e.ci]:3;combo++;comboT=3;meter=Math.min(100,meter+.5);
   const k=clamp(40+dmg*16,40,260);e.ux+=Math.cos(a)*k;e.uy+=Math.sin(a)*k*.8;
   const L=e.pt.filter(p=>p.g>.45).sort((p,q)=>p.r-q.r||Math.cos(q.a-a)-Math.cos(p.a-a)+rnd(-.6,.6)).slice(0,n);
   for(const p of L){p.g=0;p.w=rnd(.5,1.5);petals(e.x+Math.cos(p.a)*p.rad,e.y+Math.sin(p.a)*p.rad,a,dmg>3?2:1,90+Math.min(260,pow+dmg*9),.55,c)}if(!L.length)petals(e.x,e.y,a,1,150,.7,c);
-  if(dmg>=3){streak(e.x-Math.cos(a)*4,e.y-Math.sin(a)*4,a,4,.55,15);petals(e.x,e.y,a,3,240,.35,3)}S.petal(dmg>=3?2:1);
+  if(dmg>=3){streak(e.x-Math.cos(a)*4,e.y-Math.sin(a)*4,a,4,.55,15);petals(e.x,e.y,a,3,240,.35,3)}S.bloom(big?e.ci:1,dmg>=3?2:1);
   if(!big){e.hp-=dmg;e.vx+=Math.cos(a)*pow*.8;e.vy+=Math.sin(a)*pow*.8;if(e.hp<=0){e.hp=0;petals(e.x,e.y,a,24,210,3.14,c);petals(e.x,e.y,a,10,300,.4,3);Ring.push({x:e.x,y:e.y,r:4,to:24,t:0,d:.2,c:"#fff"});jolt(3);Seed.push({t:rnd(.9,2),ci:R()*3|0})}}}
 function flUp(e,dt,dx,dy,d){
   e.gr=Math.min(1,e.gr+dt*1.5);e.ux+=(-e.sx*210-e.ux*9)*dt;e.uy+=(-e.sy*210-e.uy*9)*dt;e.sx=clamp(e.sx+e.ux*dt,-13,13);e.sy=clamp(e.sy+e.uy*dt,-10,10);e.fl-=dt;e.ph+=dt;if(e.stun>0)e.stun-=dt;
@@ -1082,9 +1105,9 @@ function drawFl(e){
   else{g.fillStyle="#a8487838";g.beginPath();g.ellipse(gx,gy,7*gr*(1-hz/90),2.2*gr,0,0,7);g.fill();
     if(!hz){for(const[c,w]of[["#3f7f52",2.4],["#7cc283",1]]){g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(gx,gy);g.quadraticCurveTo(gx+1,gy-6,x,y+2);g.stroke()}leaf(g,gx,gy-1,-2.5,8*gr,2.2);leaf(g,gx,gy-1,-.6,8*gr,2.2)}}
   const sq=1+clamp(Math.hypot(e.ux,e.uy)/1800,0,.18),an=Math.atan2(e.uy,e.ux);g.save();g.translate(big&&gr>.99?Math.round(x):x,big&&gr>.99?Math.round(y):y);if(e.rot)g.rotate(e.rot);if(sq>1.012||gr<.99||gr>1.01){g.rotate(an);g.scale(sq*gr,gr/sq);g.rotate(-an)}
-  if(big){const b=F3.build(e.ci),co=fl?b.core.w:b.core.t,Z=co.z;if(e.ci>1)g.drawImage(co,-Z,-Z);
+  if(big){const b=F3.build(e.ci),co=fl?b.core.w:b.core.t,Z=co.z;if(e.ci===2)g.drawImage(co,-Z,-Z);
     for(const p of e.pt)if(p.g>.02){const t=fl?p.im.w:p.im.t,k=back(p.g),ox=p.ox||0,oy=p.oy||0;if(k>.98&&k<1.02)g.drawImage(t,-Z,-Z);else g.drawImage(t,ox-(Z+ox)*k,oy-(Z+oy)*k,Z*2*k,Z*2*k)}
-    if(e.ci<2)g.drawImage(co,-Z,-Z)}
+    if(e.ci!==2)g.drawImage(co,-Z,-Z)}
   else{dot(0,0,2,"#5fa868");for(const p of e.pt)if(p.g>.02){const t=petalImg(1,0,p.r,p.i,fl),k=back(p.g),z=t.z*k;if(k>.98&&k<1.02)g.drawImage(t,-t.z,-t.z);else g.drawImage(t,-z,-z,z*2,z*2)}heart(g,1,0)}
   g.restore()}
 function gardenFloor(){
@@ -1105,7 +1128,7 @@ function gardenFloor(){
     for(let i=0;i<50*z;i++){q.fillStyle=pickOf(["#fff","#ffd9e6","#f38cb1"]);q.fillRect(x+rnd(-32,32)*z|0,y-40*z+rnd(-18,18)*z|0,2,1)}for(let i=0;i<46;i++){q.fillStyle=pickOf(["#ffb3cc","#fff"]);q.fillRect(x+rnd(-40,40)*z|0,y+rnd(-5,14)|0,2,1)}};
   tree(34,62,1.15);tree(370,56,1.05);tree(122,28,.8);tree(286,24,.75)}
 function startDojo(){audio();duel=0;dojo=1;setSong(BASE);reset();U=kit(1);left=0;wave=1;E=[];Box=[];Ptl=[];Seed=[];gardenFloor();state="play";P.x=W/2;P.y=160;
-  flower2(W/2,74,1,1).sh=1;flower2(W/2-98,112,1,0);flower2(W/2+100,108,1,2);for(const[x,y]of[[158,132],[240,132],[70,170],[330,164],[150,186],[252,190],[200,118],[348,96]])flower2(x,y,0,R()*3|0);E.forEach((e,i)=>e.gr=-i*.08);while(Petal.length<54)Petal.push({x:R()*W,y:R()*H,p:R()*6});petals(W/2,150,0,60,260,3.14)}
+  for(const[x,y,c]of[[0,60,1],[-54,72,4],[54,72,3],[-103,103,0],[103,102,2],[-151,138,5],[151,136,6]])flower2(W/2+x,y,1,c).sh=c===1;for(const[x,y]of[[-42,134],[42,134],[-110,180],[112,178],[-50,188],[52,190],[0,118],[178,84]])flower2(W/2+x,y,0,0);E.forEach((e,i)=>e.gr=-i*.08);while(Petal.length<54)Petal.push({x:R()*W,y:R()*H,p:R()*6});petals(W/2,150,0,60,260,3.14)}
 function dojoUp(dt){for(const o of Seed)o.t-=dt;for(const o of Seed)if(o.t<=0){for(let i=0;i<20;i++){const x=rnd(30,W-30),y=rnd(70,H-26);if(Math.hypot(x-P.x,y-P.y)>46&&E.every(e=>Math.hypot(x-e.x,y-e.y)>e.r+18)){flower2(x,y,0,o.ci);petals(x,y,-1.57,4,40,1.5);break}}}Seed=Seed.filter(o=>o.t>0)}
 const rugAt=()=>{const x=mouse.x-78,y=mouse.y-150,c=Math.cos(.13),n=Math.sin(.13);return Math.abs(x*c-y*n)<35&&Math.abs(x*n+y*c+1)<22};
 
