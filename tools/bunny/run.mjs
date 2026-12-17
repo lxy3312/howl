@@ -1,0 +1,15 @@
+/* node run.mjs url tag WxH[m] script.js — 独立 Edge，跑脚本里的步骤 */
+import {spawn} from "node:child_process";import fs from "node:fs";
+const [,,url,tag,size,file]=process.argv,dir=(process.env.OUT||process.cwd()).replace(/\\/g,"/"),prof=dir+"/prof-"+tag,port=9420+Math.floor(Math.random()*60);const sl=t=>new Promise(r=>setTimeout(r,t));
+const[w,h]=size.split("x").map(parseFloat),mob=size.endsWith("m");
+const ed=spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",["--headless=new","--remote-debugging-port="+port,"--user-data-dir="+prof,"--no-first-run","--mute-audio","--disable-backgrounding-occluded-windows","--disable-renderer-backgrounding","--disable-background-timer-throttling","--disable-features=CalculateNativeWinOcclusion",`--window-size=${w+20},${h+120}`,"--use-angle=d3d11","--enable-gpu","--ignore-gpu-blocklist","--autoplay-policy=no-user-gesture-required","about:blank"],{stdio:"ignore"});
+const conn=async u=>{const w=new WebSocket(u);await new Promise((r,j)=>{w.onopen=r;w.onerror=j});let n=0;const P=new Map;const c=(method,params={})=>new Promise(r=>{const id=++n;P.set(id,r);w.send(JSON.stringify({id,method,params}));setTimeout(()=>r({timeout:method}),60000)});c.ev=[];w.onmessage=m=>{const d=JSON.parse(m.data);if(d.id&&P.has(d.id)){P.get(d.id)(d);P.delete(d.id)}else if(d.method==="Runtime.exceptionThrown")c.ev.push(d.params.exceptionDetails.exception?.description||"err")};return c};
+let br;try{let v;for(let i=0;i<40;i++){try{v=await(await fetch(`http://127.0.0.1:${port}/json/version`)).json();break}catch{await sl(250)}}br=await conn(v.webSocketDebuggerUrl);
+ const t=(await(await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x=>x.type==="page"),pg=await conn(t.webSocketDebuggerUrl);await pg("Page.enable");await pg("Runtime.enable");await pg("Emulation.setFocusEmulationEnabled",{enabled:true});
+ if(mob){await pg("Emulation.setDeviceMetricsOverride",{width:w,height:h,deviceScaleFactor:2,mobile:true});await pg("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5})}
+ const ev=async e=>{const r=await pg("Runtime.evaluate",{expression:e,awaitPromise:true,returnByValue:true});return r.result?.exceptionDetails?"!! "+(r.result.exceptionDetails.exception?.description||""):r.result?.result?.value??JSON.stringify(r).slice(0,150)};
+ const shot=async n=>{const r=await pg("Page.captureScreenshot",{format:"png"});fs.writeFileSync(`${dir}/${tag}-${n}.png`,Buffer.from(r.result.data,"base64"))};
+ const touch=(type,pts)=>pg("Input.dispatchTouchEvent",{type,touchPoints:pts.map(([x,y,id=0])=>({x,y,id}))});
+ const go=async u=>{await pg("Page.navigate",{url:u});await sl(1800)};await go(url);
+ await (await import("file:///"+file)).default({ev,shot,touch,sl,go,pg,log:console.log,w,h});console.log("异常",JSON.stringify([...new Set(pg.ev)]).slice(0,900));
+}catch(e){console.log("ERR",e.stack)}finally{try{await br("Browser.close")}catch{}await sl(700);ed.kill();await sl(400);try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:10,retryDelay:300})}catch(e){console.log("left",e.message)}process.exit()}
